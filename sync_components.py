@@ -6,6 +6,7 @@
 import os
 import io
 import re
+import hashlib
 import json
 import tarfile
 import zstandard as zstd
@@ -19,6 +20,8 @@ TOKEN = os.environ.get("TOKEN", "")
 OUR_REPO = "mihsian77/winlator-components"
 # 每夜版只保留最近几个，避免天天堆一个新包
 NIGHTLY_KEEP = 3
+# 缺 digest 的资产默认只告警；显式加 --rehash-missing 才下载整包补算
+REHASH_MISSING = "--rehash-missing" in sys.argv
 
 def api_get(url, retries=3):
     # 上游偶发 502/504，一次超时不该把整轮同步打挂
@@ -38,6 +41,21 @@ def api_get(url, retries=3):
                 print(f"  api_get failed ({e}), retry in {wait}s")
                 time.sleep(wait)
     raise last
+
+def sha256_of_asset(asset):
+    """兜底：资产缺 GitHub digest 时下载整包算 sha256。只有 --rehash-missing 会走到。"""
+    req = urllib.request.Request(asset['url'])
+    if TOKEN:
+        req.add_header("Authorization", f"token {TOKEN}")
+    req.add_header("Accept", "application/octet-stream")
+    h = hashlib.sha256()
+    with urllib.request.urlopen(req, timeout=600) as resp:
+        while True:
+            chunk = resp.read(1 << 20)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
 
 def download_file(url, dest, retries=3):
     last = None
@@ -412,7 +430,21 @@ def update_index():
                 f.write('\n'.join(files) + '\n')
 
             # 校验清单：<sha256>  <文件名>。安装器下载完据此比对，避免半截包被当成完整包。
+            # 缺 digest 的资产原来被静默跳过，结果 sha256.txt 条目比 index.txt 少也没人知道。
+            # 现在显式告警；加 --rehash-missing 时下载整包补算（默认关闭，不拖慢日常同步）。
             sha_path = f"/tmp/{release}_sha256.txt"
+            missing = [n for n in files if n not in digest_of]
+            if missing:
+                head = ", ".join(missing[:5]) + (" …" if len(missing) > 5 else "")
+                print(f"  ! {release}: {len(missing)} 个资产缺 digest: {head}")
+                if REHASH_MISSING:
+                    info = {a['name']: a for a in assets}
+                    for n in missing:
+                        print(f"    rehash {n} …", flush=True)
+                        digest_of[n] = sha256_of_asset(info[n])
+                    print(f"  {release}: 已下载重算 {len(missing)} 个")
+                else:
+                    print(f"  {release}: sha256.txt 将比 index.txt 少 {len(missing)} 条（加 --rehash-missing 可补算）")
             with open(sha_path, 'w') as f:
                 for n in files:
                     if n in digest_of:
@@ -443,7 +475,9 @@ def update_index():
             print(f"  {release}: Error - {e}")
 
 def main():
-    mode = sys.argv[1] if len(sys.argv) > 1 else "all"
+    # --rehash-missing 这类开关不算 mode，别被当成分类名
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    mode = args[0] if args else "all"
     
     total = 0
     
