@@ -5,6 +5,7 @@
 """
 import os
 import io
+import re
 import json
 import tarfile
 import zstandard as zstd
@@ -55,6 +56,20 @@ def download_file(url, dest, retries=3):
                 print(f"  download failed ({e}), retry in 5s")
                 time.sleep(5)
     raise last
+
+def parse_version_tuple(filename):
+    """从文件名抠版本段数组，用于排序。抠不到返回 []。
+
+    为什么必须靠文件名而不是创建时间：远端的稳定分类资产在历史重建时被重新上传，
+    GitHub 的 created_at 全变成重建当天（同一分类里几十个包时间戳几乎一样，甚至乱序），
+    拿它排序等于随机。文件名里的版本号才是内容版本的唯一可信来源。
+    数组比较天然修掉字符串比较的坑："26.1.0.15" 按字符串比会排在 "26.1.0.4" 前面，
+    按段比 [26,1,0,15] > [26,1,0,4] 才对。
+    """
+    m = re.search(r'\d+(?:\.\d+)+', filename)
+    if not m:
+        return []
+    return [int(x) for x in m.group(0).split('.')]
 
 def convert_zstd_wcp_to_tzst(wcp_path, tzst_path):
     """WCPHub 的 wcp (zstd) → tzst"""
@@ -371,7 +386,11 @@ def update_index():
                 d = a.get('digest') or ''
                 if d.startswith('sha256:'):
                     digest_of[a['name']] = d[7:]
-            files = sorted([a['name'] for a in assets])
+            # 按版本段升序（从文件名解析），解析不到版本的排最前。
+            # 不用 created_at 排序：稳定分类的资产在远端历史重建时被重新上传，
+            # created_at 全挤在重建那天且先后乱序（turnip 九个包同一天），按它排等于随机。
+            files = sorted((a['name'] for a in assets),
+                           key=lambda n: (parse_version_tuple(n), n))
 
             # 自编译产物统一带 -dev 后缀，只用于本机测试，不进公开列表。
             # build.yml 那边也会过滤一次，但每次每夜同步重写 index 会把它覆盖回来。
