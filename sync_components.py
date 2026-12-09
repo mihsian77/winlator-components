@@ -8,6 +8,7 @@ import io
 import re
 import hashlib
 import json
+import datetime
 import tarfile
 import zstandard as zstd
 import lzma
@@ -382,6 +383,101 @@ def prune_nightly():
     return deleted
 
 
+# ==== catalog.json（schema v2）====
+# 旧三件套 index.txt / sha256.txt / meta.json 内容与格式一律不动，旧安装器照常读。
+# catalog.json 是纯新增的第四个文件，给新消费方提供结构化清单；删掉它也不影响旧链路。
+# 字段口径见 docs/SCHEMA.md。手工补充信息放仓库根 catalog_overrides.json，缺失时静默用默认值。
+
+CATALOG_DEFAULTS = {
+    "dxvk":          {"author": "doitsujin/dxvk", "license": "Zlib",
+                      "gpuTargets": ["all"], "description": "Direct3D 9/10/11 转 Vulkan 层"},
+    "vkd3d":         {"author": "HansKristian-Work/vkd3d-proton", "license": "LGPL-2.1+",
+                      "gpuTargets": ["all"], "description": "Direct3D 12 转 Vulkan 层"},
+    "box64":         {"author": "ptitSeb/box64", "license": "MIT",
+                      "gpuTargets": ["all"], "description": "x86_64 指令翻译层"},
+    "turnip":        {"author": "Mesa freedreno", "license": "MIT",
+                      "gpuTargets": ["adreno"], "description": "Adreno Vulkan 驱动"},
+    "wined3d":       {"author": "Wine 项目", "license": "LGPL-2.1+",
+                      "gpuTargets": ["all"], "description": "Wine 内置 D3D 实现（D3D→OpenGL）"},
+    "d7vk":          {"author": "", "license": "",  # 许可证未核实，先留空，不猜
+                      "gpuTargets": ["all"], "description": "Direct3D 7 转 Vulkan 层"},
+    "d8vk":          {"author": "", "license": "",
+                      "gpuTargets": ["all"], "description": "Direct3D 8 转 Vulkan 层"},
+    "soundfont":     {"author": "", "license": "",
+                      "gpuTargets": ["all"], "description": "MIDI 音色库"},
+    "vkd3d-nightly": {"author": "HansKristian-Work/vkd3d-proton", "license": "LGPL-2.1+",
+                      "gpuTargets": ["all"], "description": "Direct3D 12 转 Vulkan 层（每夜版）"},
+    "d7vk-nightly":  {"author": "", "license": "",
+                      "gpuTargets": ["all"], "description": "Direct3D 7 转 Vulkan 层（每夜版）"},
+    "box64-nightly": {"author": "ptitSeb/box64", "license": "MIT",
+                      "gpuTargets": ["all"], "description": "x86_64 指令翻译层（每夜版）"},
+}
+
+def load_curated():
+    """仓库根 catalog_overrides.json 的人工补充信息。没有就当空表，不报错。"""
+    try:
+        with open("catalog_overrides.json", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+def extract_version_name(filename):
+    """从文件名里抠版本号，抠不到就留空字符串，不猜。"""
+    m = re.search(r'\d+(?:\.\d+)+', filename)
+    return m.group(0) if m else ""
+
+def build_catalog(release, files, digest_of, assets):
+    """生成 catalog.json（schema v2）的条目列表。
+
+    id 由文件名去掉扩展名得来，文件不改名 id 就不变；
+    version 是从文件名解析出的版本段数组，排序和新旧比较都用它；
+    versionName 是给人看的版本串，兜底为空。
+    md5 只认 catalog_overrides.json 里大写填好的值：GitHub asset digest 只有
+    sha256，拿 md5 必须下载整包，不在这里偷偷下载。sha256 才是下载校验的权威值。
+    """
+    overrides = load_curated()
+    per_file = overrides.get(release, {})
+    info_of = {a['name']: a for a in assets}
+    entries = []
+    for fname in files:
+        a = info_of.get(fname, {})
+        created = a.get('created_at', '') or ''
+        try:
+            upload_time = int(datetime.datetime.fromisoformat(
+                created.replace('Z', '+00:00')).timestamp())
+        except Exception:
+            upload_time = 0
+        stem = fname.rsplit('.', 1)[0]
+        merged = dict(CATALOG_DEFAULTS.get(release, {}))
+        merged.update(per_file.get(fname, {}))
+        entries.append({
+            "id": merged.get("id", stem.lower()),
+            "file": fname,
+            "name": merged.get("name", stem),
+            "description": merged.get("description", ""),
+            "author": merged.get("author", ""),
+            "license": merged.get("license", ""),
+            "gpuTargets": merged.get("gpuTargets", ["all"]),
+            # version 是版本段数组（排序主键），不是时间戳：稳定分类的 created_at
+            # 在历史重建时被污染成同一天，按它排等于随机。版本段按数组比，
+            # 同长度的按段比、不同长度的短的更小（0.4.5 < 0.4.5.0807）。
+            "version": merged.get("version", parse_version_tuple(fname)),
+            "versionName": merged.get("versionName", extract_version_name(fname)),
+            # uploadTime 是资产上传时间（epoch 秒），只做展示/同版本时的次要排序，
+            # 不能当版本依据。语义上叫 uploadTime 而不是 buildTime，因为它是上传时间。
+            "uploadTime": upload_time,
+            "size": a.get('size', 0),
+            "created": created,
+            "sha256": digest_of.get(fname, ''),
+            "md5": str(merged.get("md5", "")).upper(),
+        })
+    # 排序：版本段升序为主；同版本按上传时间；再按文件名，保证输出确定
+    entries.sort(key=lambda e: (e["version"], e["uploadTime"], e["file"]))
+    # 注意不写生成时间戳：update_index 每轮都会跑，输出必须确定，
+    # 否则没变化也天天产生空提交，"幂等不产生提交"的约定就破了。
+    return {"schema": 2, "category": release, "entries": entries}
+
+
 def update_index():
     """更新所有 index.txt"""
     print("=== Updating index.txt ===")
@@ -464,10 +560,19 @@ def update_index():
             with open(meta_path, 'w') as f:
                 json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
 
+            # catalog.json：新格式清单（稳定 id + 版本段 + 校验 + gpuTargets）。
+            # 旧安装器只读 index/sha256/meta 三件套，不认这个文件，所以是纯新增，
+            # 删了它也只影响新格式消费方。字段说明见 docs/SCHEMA.md。
+            catalog = build_catalog(release, files, digest_of, assets)
+            catalog_path = f"/tmp/{release}_catalog.json"
+            with open(catalog_path, 'w') as f:
+                json.dump(catalog, f, ensure_ascii=False, separators=(',', ':'))
+
             # 先落盘再 add，否则 add 进去的还是上一版内容
-            os.system(f"mkdir -p {release} && cp {index_path} {release}/index.txt && cp {sha_path} {release}/sha256.txt && cp {meta_path} {release}/meta.json")
+            os.system(f"mkdir -p {release} && cp {index_path} {release}/index.txt && cp {sha_path} {release}/sha256.txt && cp {meta_path} {release}/meta.json && cp {catalog_path} {release}/catalog.json")
             subprocess.run([
-                "git", "add", f"{release}/index.txt", f"{release}/sha256.txt", f"{release}/meta.json"
+                "git", "add", f"{release}/index.txt", f"{release}/sha256.txt",
+                f"{release}/meta.json", f"{release}/catalog.json"
             ], check=True)
 
             print(f"  {release}: {len(files)} files")
