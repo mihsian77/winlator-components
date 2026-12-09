@@ -1,0 +1,73 @@
+# catalog.json（schema v2）字段口径
+
+每分类目录多一个 `catalog.json`，与 index.txt / sha256.txt / meta.json 并存。
+旧三件套格式与内容一律不动，旧安装器不受影响。
+
+## 顶层
+
+```json
+{"schema": 2, "category": "dxvk", "entries": [ ... ]}
+```
+
+- `schema`：格式版本，固定 2。消费方不认识的版本值必须整文件弃用、回退旧三件套。
+- `category`：分类名，应与所在目录名一致，供消费方自检。
+- `entries`：条目数组，按 `version`（版本段数组）升序。
+
+## 条目字段
+
+| 字段 | 类型 | 含义 | 缺失时 |
+|---|---|---|---|
+| id | string | 稳定标识，文件名去扩展名转小写 | 不允许缺失 |
+| file | string | 资产文件名（下载用） | 不允许缺失 |
+| name | string | 展示名，默认取文件名主干 | 空则用 file |
+| description | string | 一句话说明 | 空串 |
+| author | string | 上游作者/仓库 | 空串 |
+| license | string | 上游许可证标识 | 空串（**不猜**，见下） |
+| gpuTargets | string[] | 适用 GPU，`all` / `adreno` / `mali` 等 | `["all"]` |
+| version | int[] | 版本段数组，从文件名解析，**排序主键**；解析不到为 `[]`（排最前） | `[]` |
+| uploadTime | int | 资产上传时间 epoch 秒，只做展示/同版本次要排序，**不能当版本依据** | 0 |
+| versionName | string | 给人看的版本串，从文件名抠 | 空串 |
+| size | int | 字节 | 0 |
+| created | string | 资产创建时间 ISO8601（与 meta.json 同源） | 空串 |
+| sha256 | string | 小写 hex，取 GitHub asset digest | 空串 |
+| md5 | string | **大写** hex，只来自 catalog_overrides.json | 空串 |
+
+## 三条硬规则
+
+1. **id 稳定**：id 由文件名派生，文件不改名 id 就不变。改名等于换组件，
+   消费方按 id 记住的偏好/兼容标记会失联，所以公开资产禁止改名复用。
+2. **version 是版本段数组，不是时间戳**：从文件名抠第一段连续点分数字，按段比较。
+   **绝对不能用 created_at / uploadTime 排序**——本仓稳定分类的资产在 2026-10 远端
+   历史重建时被重新上传，created_at 全挤在重建那几天且先后乱序（实测 turnip 九个包
+   同一天、`24.2.0` 的时间戳比 `26.2.1` 晚），按时间排等于随机。数组比较还修掉了
+   字符串比较的坑：`26.1.0.15` 按字符串会排在 `26.1.0.4` 前面，按段比才对。
+   不可解析的文件名（如 `VKD3D-RE-FIX`）排最前，不猜版本。
+3. **md5 只认人工/工具回填的大写值**：GitHub asset digest 只提供 sha256，
+   为拿 md5 去下载全部资产不划算。md5 是对齐 winlator-contents wrappers.json
+   生态（其 file_checksum 为大写 MD5）的兼容字段；本仓下载校验的权威值是 sha256。
+   回填用 `tools/backfill_md5.py`（可选，一次性），写入 catalog_overrides.json。
+
+## 覆盖表 catalog_overrides.json（仓库根，人工维护，可无）
+
+```json
+{
+  "dxvk": {
+    "dxvk-2.7.1.tzst": {
+      "name": "DXVK 2.7.1",
+      "description": "稳定版",
+      "md5": "0a1b2c...",
+      "gpuTargets": ["all"]
+    }
+  }
+}
+```
+
+按 `分类 -> 文件名` 定位，只写要覆盖的字段。脚本读不到该文件时静默用默认值，
+不影响出包。默认值（author/license/description/gpuTargets）见 sync_components.py
+的 CATALOG_DEFAULTS，license 为空串的条目表示未核实，禁止自行补猜。
+
+## 生成端约束
+
+- `update_index()` 每轮都重写 catalog.json，输出必须确定：同输入同输出，
+  不写生成时间戳，否则幂等性破坏、每轮产生空提交。
+- 上传顺序仍从旧到新（reversed(releases)），`-dev` 自编包继续被过滤，catalog 不含它们。
