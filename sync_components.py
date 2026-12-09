@@ -360,6 +360,12 @@ def update_index():
         try:
             data = api_get(f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{release}")
             assets = data.get('assets', [])
+            # 空清单保护：API 正常返回但 assets 为空（release 被删、返回残缺、权限退化）时，
+            # 原来会把该分类的 index/sha256/meta 全写成空并提交，一次运行清空整个分类。
+            # 这里直接跳过，保留上次的文件不动；真要清空分类请手动操作。
+            if not assets:
+                print(f"  ! {release}: 资产列表为空，跳过本分类（保留现有清单）")
+                continue
             digest_of = {}
             for a in assets:
                 d = a.get('digest') or ''
@@ -370,6 +376,16 @@ def update_index():
             # 自编译产物统一带 -dev 后缀，只用于本机测试，不进公开列表。
             # build.yml 那边也会过滤一次，但每次每夜同步重写 index 会把它覆盖回来。
             files = [f for f in files if '-dev' not in f]
+
+            # 条目骤降只告警不阻断：上游偶尔批量下架旧版是合法的，拦下来反而误事。
+            old_count = 0
+            try:
+                with open(f"{release}/index.txt", encoding="utf-8") as f:
+                    old_count = sum(1 for line in f if line.strip())
+            except Exception:
+                pass
+            if old_count >= 4 and len(files) * 2 < old_count:
+                print(f"  ! {release}: 条目从 {old_count} 骤降到 {len(files)}，请人工确认是否符合预期")
 
             # 写入 index.txt
             index_path = f"/tmp/{release}_index.txt"
