@@ -19,6 +19,8 @@ dxvk-sarek-dyasync-1.14.0.tzst
 dxvk-sarek-dyasync-arm64ec-1.14.0.tzst
 dxvk-sarek-dyasync-1.14.1.tzst
 dxvk-sarek-dyasync-arm64ec-1.14.1.tzst
+dxvk-sarek-dyasync-1.15.0.tzst
+dxvk-sarek-dyasync-arm64ec-1.15.0.tzst
 dxvk-2.2.tzst
 dxvk-2.3.1.tzst
 dxvk-gplasync-2.3.1-1.tzst
@@ -62,3 +64,5 @@ dxvk-gplasync-3.1.1-1.tzst
 dxvk-gplasync-arm64ec-3.1.1-1.tzst
 dxvk-3.2.tzst
 dxvk-arm64ec-3.2.tzst
+dxvk-3.2.1.tzst
+dxvk-arm64ec-3.2.1.tzst
