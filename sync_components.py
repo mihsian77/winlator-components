@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 自动同步组件的通用脚本
-支持从 WCPHub (zstd)、WinNative (XZ)、hostei33 (直接 tzst) 同步
+支持从 WCPHub (zstd)、WinNative (XZ) 同步
 """
 import os
 import io
@@ -301,58 +301,6 @@ def sync_winnative():
     print(f"  Downloaded: {downloaded}, Uploaded: {uploaded}")
     return uploaded
 
-def sync_hostei33():
-    """同步 hostei33 组件站 (直接 tzst)"""
-    print("=== Syncing hostei33 ===")
-    BASE_URL = "http://cdn4.52emu.cn/wlt/v10/installable_components"
-    
-    # 要同步的组件类型
-    sync_map = {
-        "dxvk": "dxvk",
-        "vkd3d": "vkd3d",
-        "box64": "box64",
-    }
-    
-    downloaded = 0
-    uploaded = 0
-    
-    for component_type, target_release in sync_map.items():
-        print(f"  Checking {component_type}...")
-        try:
-            # 获取 index.txt
-            url = f"{BASE_URL}/{component_type}/index.txt"
-            req = urllib.request.Request(url)
-            with urllib.request.urlopen(req) as resp:
-                index_content = resp.read().decode('utf-8')
-            
-            files = [f.strip() for f in index_content.strip().split('\n') if f.strip()]
-            existing = get_existing_files(target_release)
-            
-            for tzst_name in files:
-                if tzst_name in existing:
-                    continue
-                
-                # 下载 tzst 文件
-                tzst_url = f"{BASE_URL}/{component_type}/{tzst_name}"
-                tzst_path = f"/tmp/{tzst_name}"
-                download_file(tzst_url, tzst_path)
-                
-                # 上传到我们的 release
-                subprocess.run([
-                    "gh", "release", "upload", target_release,
-                    tzst_path, "--repo", OUR_REPO, "--clobber"
-                ], env={**os.environ, "GH_TOKEN": TOKEN}, check=True)
-                
-                downloaded += 1
-                uploaded += 1
-                print(f"    + {tzst_name}")
-                
-                os.remove(tzst_path)
-        except Exception as e:
-            print(f"    Error: {e}")
-    
-    print(f"  Downloaded: {downloaded}, Uploaded: {uploaded}")
-    return uploaded
 
 def prune_nightly():
     """每夜版每天一个新包，旧的不删会一直堆在列表里，只保留最近几个"""
@@ -592,9 +540,6 @@ def main():
     if mode in ["all", "winnative"]:
         total += sync_winnative()
         total += prune_nightly()
-    
-    if mode in ["all", "hostei33"]:
-        total += sync_hostei33()
     
     # 索引每次都刷新：prune 删掉旧包时 total 是 0，如果只在有新增时才更新，
     # 列表里会一直留着已经被删掉的条目。update_index 是幂等的，没变化不会产生提交。
