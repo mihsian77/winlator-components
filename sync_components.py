@@ -76,6 +76,32 @@ def download_file(url, dest, retries=3):
                 time.sleep(5)
     raise last
 
+def upload_asset_curl(upload_url, file_path):
+    """用 curl 上传 release asset，失败必须抛错。
+
+    之前只带了 -s（无 --fail-with-body），HTTP 4xx/5xx 时 curl 退出码仍是 0，
+    脚本照样打印 "+ 文件名" 当成功；这里改成非 0 退出或返回体没有 id 都抛错，
+    让 workflow 变红，不再静默丢包。
+    """
+    result = subprocess.run([
+        "curl", "-sS", "--fail-with-body", "-X", "POST",
+        "-H", f"Authorization: token {TOKEN}",
+        "-H", "Content-Type: application/octet-stream",
+        "--data-binary", f"@{file_path}",
+        upload_url
+    ], capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"upload failed (curl exit {result.returncode}): "
+            f"{result.stdout.strip()[:300]} {result.stderr.strip()[:200]}")
+    try:
+        resp = json.loads(result.stdout)
+    except Exception:
+        raise RuntimeError(f"upload returned non-JSON: {result.stdout[:300]!r}")
+    if 'id' not in resp:
+        raise RuntimeError(f"upload rejected: {result.stdout[:300]}")
+    return resp
+
 def parse_version_tuple(filename):
     """从文件名抠版本段数组，用于排序。抠不到返回 []。
 
@@ -274,22 +300,14 @@ def sync_winnative():
             # WinNative 是 XZ 格式
             convert_xz_wcp_to_tzst(wcp_path, tzst_path)
             
-            # 上传到我们的 release（直接用 curl + GitHub API）
+            # 上传到我们的 release（release id 走 api_get，上传用带失败校验的 curl）
             # 先获取 release ID
-            release_id = json.loads(subprocess.run([
-                "curl", "-s", "-H", f"Authorization: token {TOKEN}",
-                f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{target}"
-            ], capture_output=True, text=True).stdout)['id']
+            release_id = api_get(
+                f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{target}")['id']
             
             # 上传 asset
             upload_url = f"https://uploads.github.com/repos/{OUR_REPO}/releases/{release_id}/assets?name={tzst_name}"
-            subprocess.run([
-                "curl", "-s", "-X", "POST",
-                "-H", f"Authorization: token {TOKEN}",
-                "-H", "Content-Type: application/octet-stream",
-                "--data-binary", f"@{tzst_path}",
-                upload_url
-            ], check=True)
+            upload_asset_curl(upload_url, tzst_path)
             
             downloaded += 1
             uploaded += 1
