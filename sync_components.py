@@ -449,12 +449,21 @@ def build_catalog(release, files, digest_of, assets):
     return {"schema": 2, "category": release, "entries": entries}
 
 
+def list_component_releases():
+    """从本仓 releases API 拿分类名（tag_name），不手写分类清单。
+
+    input_controls 没有 release，自然不在列表里；draft 不处理。
+    """
+    data = api_get(f"https://api.github.com/repos/{OUR_REPO}/releases?per_page=100")
+    return sorted(r['tag_name'] for r in data if not r.get('draft'))
+
+
 def update_index():
     """更新所有 index.txt"""
     print("=== Updating index.txt ===")
     
-    releases = ["dxvk", "vkd3d", "box64", "turnip", "wined3d", "d7vk", "d8vk", "soundfont",
-                "vkd3d-nightly", "d7vk-nightly", "box64-nightly"]
+    # 分类清单从 releases API 发现（以前写死 11 个，新分类得改代码才会被更新）
+    releases = list_component_releases()
     
     for release in releases:
         try:
