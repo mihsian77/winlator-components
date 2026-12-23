@@ -2,6 +2,7 @@
 
 每分类目录多一个 `catalog.json`，与 index.txt / sha256.txt / meta.json 并存。
 旧三件套格式与内容一律不动，旧安装器不受影响。
+`input_controls/` 是例外目录：没有 `catalog.json`，详见文末。
 
 ## 顶层
 
@@ -11,7 +12,7 @@
 
 - `schema`：格式版本，固定 2。消费方不认识的版本值必须整文件弃用、回退旧三件套。
 - `category`：分类名，应与所在目录名一致，供消费方自检。
-- `entries`：条目数组，按 `version`（版本段数组）升序。
+- `entries`：条目数组，按 `(version, uploadTime, 文件名)` 升序，与 `index.txt` 的行顺序完全一致。
 
 ## 条目字段
 
@@ -25,7 +26,7 @@
 | license | string | 上游许可证标识 | 空串（**不猜**，见下） |
 | gpuTargets | string[] | 适用 GPU，`all` / `adreno` / `mali` 等 | `["all"]` |
 | version | int[] | 版本段数组，从文件名解析，**排序主键**；解析不到为 `[]`（排最前） | `[]` |
-| uploadTime | int | 资产上传时间 epoch 秒，只做展示/同版本次要排序，**不能当版本依据** | 0 |
+| uploadTime | int | 资产上传时间 epoch 秒；同版本时的次要排序键（index 与 catalog 共用），**不能当版本依据** | 0 |
 | versionName | string | 给人看的版本串，从文件名抠 | 空串 |
 | size | int | 字节 | 0 |
 | created | string | 资产创建时间 ISO8601（与 meta.json 同源） | 空串 |
@@ -71,3 +72,15 @@
 - `update_index()` 每轮都重写 catalog.json，输出必须确定：同输入同输出，
   不写生成时间戳，否则幂等性破坏、每轮产生空提交。
 - 上传顺序仍从旧到新（reversed(releases)），`-dev` 自编包继续被过滤，catalog 不含它们。
+- `index.txt` 与 `catalog.json` 必须逐条同序，排序三元组都是 `(version, uploadTime, file)`：
+  只按 `(version, file)` 排过，与 catalog 在 nightly 同版本多包时给出不同的“最后一个”，
+  两边“最新”口径就分叉了，不要再退回去。
+
+## 例外目录 input_controls
+
+`input_controls/` 不适用本文件：
+
+- 只有 `.icp` 虚拟按键配置文件和手工维护顺序的 `index.txt`
+- 没有 `sha256.txt` / `meta.json` / `catalog.json`
+- 没有对应 GitHub release，不在 `update_index()` 的处理范围里，也不进上面四件套
+- `sync_components.py` 不会改写这个目录，改动请手动提交

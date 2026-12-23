@@ -1,11 +1,31 @@
 # Winlator Pulse 组件仓库
 
-Winlator Pulse 自建组件分发，统一 `.tzst` 格式。
+Winlator Pulse 自建组件分发。组件包统一 `.tzst`（音色库 `.sf2`）；
+`input_controls/` 是例外，见下。
+
+## 目录结构
+
+每个 release 分类在仓库里对应四个索引文件：
+
+- `index.txt`：文件名一行一个，按 `(版本段, uploadTime, 文件名)` 升序，与 `catalog.json` 的 `entries` 同序
+- `sha256.txt`：`<sha256>  <文件名>`
+- `meta.json`：`{文件名: {size, created, sha256}}`
+- `catalog.json`：结构化清单（schema 2），字段口径见 `docs/SCHEMA.md`
+
+`input_controls/` 例外：只有 `.icp` 文件和手工维护的 `index.txt`，
+没有 release，没有 `sha256.txt` / `meta.json` / `catalog.json`，不走 `sync_components.py`。
 
 ## 来源
 
 - **Turnip** → `mihsian77/winlator-driver-builder` 自动编译
 - **DXVK/VKD3D 稳定版** → 自动同步 `Arihany/WinlatorWCPHub`（每周）
-- **DXVK/VKD3D 每夜版** → 自动同步 `nicholasx417/WinNative-Components`（每天）
+- **VKD3D / D7VK / Box64 每夜版** → 自动同步 `nicholasx417/WinNative-Components`（每天）
 - **旧版/特殊版** → 手动收录自官方 `brunodev85/winlator`、`afeimod/winlator-mod`、`Vauzi-17/710`、`ajay9634/PcEmuFiles-Hub`
 - **虚拟按键配置** → `input_controls/`，官方配置 + 两个中文游戏配置，给在线导入用
+
+## 同步
+
+- `.github/workflows/sync-wcphub.yml`：每周同步 WCPHub，跑 `python3 sync_components.py wcphub`
+- `.github/workflows/sync-winnative.yml`：每天同步 WinNative nightly，跑 `python3 sync_components.py winnative`
+
+两个 workflow 跑完都会执行 `update_index()`，分类清单从本仓 releases API 自动发现。
