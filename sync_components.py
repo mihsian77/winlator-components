@@ -374,6 +374,15 @@ def extract_version_name(filename):
     m = re.search(r'\d+(?:\.\d+)+', filename)
     return m.group(0) if m else ""
 
+def upload_time_of(asset):
+    """资产上传时间（created_at）的 epoch 秒，解析失败返回 0。"""
+    created = asset.get('created_at', '') or ''
+    try:
+        return int(datetime.datetime.fromisoformat(
+            created.replace('Z', '+00:00')).timestamp())
+    except Exception:
+        return 0
+
 def build_catalog(release, files, digest_of, assets):
     """生成 catalog.json（schema v2）的条目列表。
 
@@ -390,11 +399,7 @@ def build_catalog(release, files, digest_of, assets):
     for fname in files:
         a = info_of.get(fname, {})
         created = a.get('created_at', '') or ''
-        try:
-            upload_time = int(datetime.datetime.fromisoformat(
-                created.replace('Z', '+00:00')).timestamp())
-        except Exception:
-            upload_time = 0
+        upload_time = upload_time_of(a)
         stem = fname.rsplit('.', 1)[0]
         merged = dict(CATALOG_DEFAULTS.get(release, {}))
         merged.update(per_file.get(fname, {}))
@@ -448,11 +453,12 @@ def update_index():
                 d = a.get('digest') or ''
                 if d.startswith('sha256:'):
                     digest_of[a['name']] = d[7:]
-            # 按版本段升序（从文件名解析），解析不到版本的排最前。
-            # 不用 created_at 排序：稳定分类的资产在远端历史重建时被重新上传，
-            # created_at 全挤在重建那天且先后乱序（turnip 九个包同一天），按它排等于随机。
+            # 排序与 catalog.json 用同一个三元组：版本段 → uploadTime → 文件名。
+            # 只按 (版本段, 文件名) 排的话，同版本多包时会和 catalog 给出不同的“最后一个”
+            # （nightly 同版本多个 commit 包实测分叉），两份“最新”口径必须一致。
+            upload_of = {a['name']: upload_time_of(a) for a in assets}
             files = sorted((a['name'] for a in assets),
-                           key=lambda n: (parse_version_tuple(n), n))
+                           key=lambda n: (parse_version_tuple(n), upload_of.get(n, 0), n))
 
             # 自编译产物统一带 -dev 后缀，只用于本机测试，不进公开列表。
             # build.yml 那边也会过滤一次，但每次每夜同步重写 index 会把它覆盖回来。
