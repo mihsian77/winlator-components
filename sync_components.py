@@ -105,9 +105,9 @@ def upload_asset_curl(upload_url, file_path):
 def parse_version_tuple(filename):
     """从文件名抠版本段数组，用于排序。抠不到返回 []。
 
-    为什么必须靠文件名而不是创建时间：远端的稳定分类资产在历史重建时被重新上传，
-    GitHub 的 created_at 全变成重建当天（同一分类里几十个包时间戳几乎一样，甚至乱序），
-    拿它排序等于随机。文件名里的版本号才是内容版本的唯一可信来源。
+    为什么必须靠文件名而不是创建时间：远端资产重新上传后，GitHub 的 created_at
+    可能集中在同一批时间且先后乱序，拿它排序不可靠。文件名里的版本号才是内容版本
+    的唯一可信来源。
     数组比较天然修掉字符串比较的坑："26.1.0.15" 按字符串比会排在 "26.1.0.4" 前面，
     按段比 [26,1,0,15] > [26,1,0,4] 才对。
     """
@@ -462,7 +462,7 @@ def update_index():
     """更新所有 index.txt"""
     print("=== Updating index.txt ===")
     
-    # 分类清单从 releases API 发现（以前写死 11 个，新分类得改代码才会被更新）
+    # 分类清单从 releases API 发现，不写死固定列表
     releases = list_component_releases()
     
     for release in releases:
