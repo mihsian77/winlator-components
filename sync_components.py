@@ -12,6 +12,7 @@ import datetime
 import tarfile
 import zstandard as zstd
 import lzma
+import shutil
 import urllib.request
 import subprocess
 import sys
@@ -173,12 +174,13 @@ def convert_xz_wcp_to_tzst(wcp_path, tzst_path):
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 def get_existing_files(release_tag):
-    """获取我们仓库某个 release 已有的文件列表"""
-    try:
-        data = api_get(f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{release_tag}")
-        return {a['name'] for a in data.get('assets', [])}
-    except:
-        return set()
+    """获取我们仓库某个 release 已有的文件列表。
+
+    API 失败不能当成空集返回：那样会把已经传过的包当成新包重下重传
+    （WCPHub 会 --clobber 覆盖，WinNative 会撞 422），直接让上层报错。
+    """
+    data = api_get(f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{release_tag}")
+    return {a['name'] for a in data.get('assets', [])}
 
 def sync_wcphub():
     """同步 WCPHub (稳定版)"""
@@ -199,6 +201,7 @@ def sync_wcphub():
     
     downloaded = 0
     uploaded = 0
+    failures = []
     
     for tag, (target_release, fmt) in sync_map.items():
         print(f"  Checking {tag}...")
@@ -238,8 +241,12 @@ def sync_wcphub():
                 os.remove(tzst_path)
         except Exception as e:
             print(f"    Error: {e}")
+            failures.append(f"{tag}: {e}")
     
     print(f"  Downloaded: {downloaded}, Uploaded: {uploaded}")
+    if failures:
+        raise RuntimeError(
+            f"WCPHub 同步失败 {len(failures)} 项: {'; '.join(failures[:3])}")
     return uploaded
 
 def sync_winnative():
@@ -265,7 +272,7 @@ def sync_winnative():
         releases = api_get(f"https://api.github.com/repos/{WINNATIVE_REPO}/releases?per_page=100")
     except Exception as e:
         print(f"  Error fetching releases: {e}")
-        return 0
+        raise
 
     # API 默认按时间倒序返回（最新在前）。这里反过来遍历，让最后上传的是最新那个：
     # prune 按 asset 的 created_at 保留最近 N 个，按倒序传的话被留下的是最旧的包。
@@ -324,11 +331,13 @@ def prune_nightly():
     """每夜版每天一个新包，旧的不删会一直堆在列表里，只保留最近几个"""
     print("=== Pruning nightly ===")
     deleted = 0
+    failures = []
     for target in ["vkd3d-nightly", "d7vk-nightly", "box64-nightly"]:
         try:
             data = api_get(f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{target}")
         except Exception as e:
             print(f"  {target}: Error - {e}")
+            failures.append(f"{target}: {e}")
             continue
 
         assets = sorted(data.get('assets', []), key=lambda a: a['created_at'], reverse=True)
@@ -344,8 +353,11 @@ def prune_nightly():
                 deleted += 1
             else:
                 print(f"  ! {asset['name']} delete failed: HTTP {code}")
+                failures.append(f"{target}/{asset['name']}: HTTP {code}")
 
     print(f"  Deleted: {deleted}")
+    if failures:
+        raise RuntimeError(f"nightly 清理失败 {len(failures)} 项: {'; '.join(failures[:3])}")
     return deleted
 
 
@@ -464,6 +476,7 @@ def update_index():
     
     # 分类清单从 releases API 发现，不写死固定列表
     releases = list_component_releases()
+    failed = []
     
     for release in releases:
         try:
@@ -550,7 +563,12 @@ def update_index():
                 json.dump(catalog, f, ensure_ascii=False, separators=(',', ':'))
 
             # 先落盘再 add，否则 add 进去的还是上一版内容
-            os.system(f"mkdir -p {release} && cp {index_path} {release}/index.txt && cp {sha_path} {release}/sha256.txt && cp {meta_path} {release}/meta.json && cp {catalog_path} {release}/catalog.json")
+            os.makedirs(release, exist_ok=True)
+            for src, dst_name in [
+                (index_path, "index.txt"), (sha_path, "sha256.txt"),
+                (meta_path, "meta.json"), (catalog_path, "catalog.json"),
+            ]:
+                shutil.copyfile(src, os.path.join(release, dst_name))
             subprocess.run([
                 "git", "add", f"{release}/index.txt", f"{release}/sha256.txt",
                 f"{release}/meta.json", f"{release}/catalog.json"
@@ -559,6 +577,10 @@ def update_index():
             print(f"  {release}: {len(files)} files")
         except Exception as e:
             print(f"  {release}: Error - {e}")
+            failed.append(f"{release}: {e}")
+
+    if failed:
+        raise RuntimeError(f"索引更新失败 {len(failed)} 个分类: {'; '.join(failed[:3])}")
 
 def main():
     # --rehash-missing 这类开关不算 mode，别被当成分类名
@@ -566,21 +588,46 @@ def main():
     mode = args[0] if args else "all"
     
     total = 0
+    errors = []
     
     if mode in ["all", "wcphub"]:
-        total += sync_wcphub()
+        try:
+            total += sync_wcphub()
+        except Exception as e:
+            print(f"  ! WCPHub sync failed: {e}")
+            errors.append("wcphub")
     
     if mode in ["all", "winnative"]:
-        total += sync_winnative()
-        total += prune_nightly()
+        try:
+            total += sync_winnative()
+        except Exception as e:
+            print(f"  ! WinNative sync failed: {e}")
+            errors.append("winnative")
+        else:
+            # 上传失败就不清理旧包，否则可能旧包删了、新包又没传上去
+            try:
+                total += prune_nightly()
+            except Exception as e:
+                print(f"  ! prune_nightly failed: {e}")
+                errors.append("prune_nightly")
     
     # 索引每次都刷新：prune 删掉旧包时 total 是 0，如果只在有新增时才更新，
     # 列表里会一直留着已经被删掉的条目。update_index 是幂等的，没变化不会产生提交。
-    update_index()
+    # 同步/清理出错也照样刷索引（已上传的包要进列表），最后非零退出让任务变红。
+    try:
+        update_index()
+    except Exception as e:
+        print(f"  ! update_index failed: {e}")
+        errors.append("update_index")
+    
     if total > 0:
         print(f"\n=== Total new files: {total} ===")
     else:
         print("\n=== No new files ===")
+    
+    if errors:
+        print(f"\n=== Failed: {', '.join(errors)} ===")
+        sys.exit(1)
 
 if __name__ == '__main__':
     main()
