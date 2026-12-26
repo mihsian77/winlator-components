@@ -29,3 +29,9 @@ Winlator Pulse 自建组件分发。组件包统一 `.tzst`（音色库 `.sf2`�
 - `.github/workflows/sync-winnative.yml`：每天同步 WinNative nightly，跑 `python3 sync_components.py winnative`
 
 两个 workflow 跑完都会执行 `update_index()`，分类清单从本仓 releases API 自动发现。
+
+## 校验
+
+- `python3 tools/check_repo.py`：离线核对各分类四件套一致性和 input_controls 索引
+- `python3 -m unittest discover -s tests`：同步脚本回归测试
+- 两个同步 workflow 在提交前会跑上面两条；`.github/workflows/check-repo.yml` 在 push / PR / 手动触发时也会跑
