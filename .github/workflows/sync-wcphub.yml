@@ -37,6 +37,11 @@ jobs:
         run: |
           python3 sync_components.py wcphub
 
+      - name: Check repo consistency
+        run: |
+          python3 tools/check_repo.py
+          python3 -m unittest discover -s tests
+
       - name: Commit and push
         run: |
           git config user.name "mihsian77"
