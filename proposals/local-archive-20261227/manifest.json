@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-27",
+  "source": "w113 / hub4 / ns6 local archive",
+  "entries": [
+    {
+      "proposedCategory": "alsa",
+      "sourcePackage": "hub4",
+      "sourceArchive": "alsa.tzst",
+      "file": "packages/hub4/alsa/alsa.tzst",
+      "bytes": 733182,
+      "sha256": "19f28eab8b30f4fd024b0e6e1373ab574c8d10a411315d21bce22974ff680b26"
+    },
+    {
+      "proposedCategory": "fexcore",
+      "sourcePackage": "hub4",
+      "sourceArchive": "fexcore/fexcore-2612.tzst",
+      "file": "packages/hub4/fexcore/fexcore-2612.tzst",
+      "bytes": 1808362,
+      "sha256": "6896242dd569a2631034d9bcfeff88c1d6c9b2bb6ef1db4268a6c1e8111e2152"
+    },
+    {
+      "proposedCategory": "turnip",
+      "sourcePackage": "hub4",
+      "sourceArchive": "graphics_driver/adrenotools-turnip Gen8 V37.tzst",
+      "file": "packages/hub4/turnip/adrenotools-turnip Gen8 V37.tzst",
+      "bytes": 2062431,
+      "sha256": "a63f1210e5752c894c9893338585882862b37e9ff07f19c166a769f82cc22031"
+    },
+    {
+      "proposedCategory": "turnip",
+      "sourcePackage": "hub4",
+      "sourceArchive": "graphics_driver/adrenotools-turnip27.0.0R3.tzst",
+      "file": "packages/hub4/turnip/adrenotools-turnip27.0.0R3.tzst",
+      "bytes": 2106574,
+      "sha256": "95a87ac3826563afb64de16ee42dd608ffe866fd53a10cf7bbfba84fe2f8fbad"
+    },
+    {
+      "proposedCategory": "turnip",
+      "sourcePackage": "hub4",
+      "sourceArchive": "graphics_driver/adrenotools-WN turnip 1.13p.tzst",
+      "file": "packages/hub4/turnip/adrenotools-WN turnip 1.13p.tzst",
+      "bytes": 2059735,
+      "sha256": "8322a166dc7649ff747b3251592e7edb16c258ad7e353919aa8f7a7cdeece0e8"
+    },
+    {
+      "proposedCategory": "turnip",
+      "sourcePackage": "ns6",
+      "sourceArchive": "graphics_driver/adrenotools-turnip27.0.0-r3-optifg.tzst",
+      "file": "packages/ns6/turnip/adrenotools-turnip27.0.0-r3-optifg.tzst",
+      "bytes": 2106815,
+      "sha256": "169989a227fa78edbd17b38fa1c5705559c40e7fe3538c18c5e94bfb4251f542"
+    },
+    {
+      "proposedCategory": "turnip",
+      "sourcePackage": "ns6",
+      "sourceArchive": "graphics_driver/adrenotools-turnip27.0.0.tzst",
+      "file": "packages/ns6/turnip/adrenotools-turnip27.0.0.tzst",
+      "bytes": 2072183,
+      "sha256": "4dd5295cc99c4e41013efd4215eb89536030ddc91950273e25fea6bf13149f0a"
+    },
+    {
+      "proposedCategory": "graphics_driver",
+      "sourcePackage": "hub4",
+      "sourceArchive": "graphics_driver/extra_libs.tzst",
+      "file": "packages/hub4/graphics_driver/extra_libs.tzst",
+      "bytes": 22790959,
+      "sha256": "8ee23961093e35c230d7cd87d56eefb7049afe4bd877042345208b79bf2e174d"
+    },
+    {
+      "proposedCategory": "graphics_driver",
+      "sourcePackage": "ns6",
+      "sourceArchive": "graphics_driver/extra_libs.tzst",
+      "file": "packages/ns6/graphics_driver/extra_libs.tzst",
+      "bytes": 5111901,
+      "sha256": "599c8bb2f829267bc7aab178e24eb04ad316a1d030a6104aa15b8b24b8c75934"
+    },
+    {
+      "proposedCategory": "graphics_driver",
+      "sourcePackage": "hub4",
+      "sourceArchive": "graphics_driver/wrapper.tzst",
+      "file": "packages/hub4/graphics_driver/wrapper.tzst",
+      "bytes": 3817783,
+      "sha256": "a5e2ad558c8a4a82ca37e71ad40158da8bfb779595980202aab81498fea20c5c"
+    },
+    {
+      "proposedCategory": "pulseaudio",
+      "sourcePackage": "hub4",
+      "sourceArchive": "pulseaudio.tzst",
+      "file": "packages/hub4/pulseaudio/pulseaudio.tzst",
+      "bytes": 1822977,
+      "sha256": "38c8fb215ac89616f9ed6b4348f34c84cc8c4f119aa6f6e827fbfe58011e2469"
+    },
+    {
+      "proposedCategory": "pulseaudio",
+      "sourcePackage": "ns6",
+      "sourceArchive": "pulseaudio.tzst",
+      "file": "packages/ns6/pulseaudio/pulseaudio.tzst",
+      "bytes": 1453965,
+      "sha256": "253bb38e5e967287609a2e7b76b4a44b7ac3d34bc00c7535bfdec61b4c68bc66"
+    },
+    {
+      "proposedCategory": "pulseaudio",
+      "sourcePackage": "w113",
+      "sourceArchive": "pulseaudio.tzst",
+      "file": "packages/w113/pulseaudio/pulseaudio.tzst",
+      "bytes": 45548,
+      "sha256": "a31d331e1f1ec514d8287b830c1668c1d65a9b34c21010bd918eca43d2f4947f"
+    },
+    {
+      "proposedCategory": "opengl_freedreno",
+      "sourcePackage": "ns6",
+      "sourceArchive": "graphics_driver/opengl_freedreno.zip",
+      "file": "packages/ns6/opengl_freedreno/opengl_freedreno.zip",
+      "bytes": 5425687,
+      "sha256": "38b1a84e14d9b1fbb6bd697918c4e952113c1f5dbdfd06bfcf8ff98adc75d4b9"
+    },
+    {
+      "proposedCategory": "wincomponents",
+      "sourcePackage": "ns6",
+      "sourceArchive": "wincomponents/directshow2.tzst",
+      "file": "packages/ns6/wincomponents/directshow2.tzst",
+      "bytes": 623233,
+      "sha256": "1d32df78934c812966e198f26e575c84850b769cda4358751b2dc4f53ee6ec4f"
+    },
+    {
+      "proposedCategory": "wincomponents",
+      "sourcePackage": "ns6",
+      "sourceArchive": "wincomponents/uvideo.tzst",
+      "file": "packages/ns6/wincomponents/uvideo.tzst",
+      "bytes": 34433423,
+      "sha256": "d73340b35479c80295bc30c89c06203fbc13c153eb758e59932046efe2a8e682"
+    },
+    {
+      "proposedCategory": "wincomponents",
+      "sourcePackage": "w113",
+      "sourceArchive": "wincomponents/vcrun2005.tzst",
+      "file": "packages/w113/wincomponents/vcrun2005.tzst",
+      "bytes": 1190943,
+      "sha256": "6ae9f3c22fecbc5dc2cee99354ff52587523663275f02bdfbf4ed36b91d2d90a"
+    },
+    {
+      "proposedCategory": "wincomponents",
+      "sourcePackage": "w113",
+      "sourceArchive": "wincomponents/wmdecoder.tzst",
+      "file": "packages/w113/wincomponents/wmdecoder.tzst",
+      "bytes": 1717472,
+      "sha256": "a2ca365cc43265680ee71a7b13a4626ed02368feec135571fb841c7b4abf62d1"
+    },
+    {
+      "proposedCategory": "wincomponents",
+      "sourcePackage": "ns6",
+      "sourceArchive": "wincomponents/xaudio.tzst",
+      "file": "packages/ns6/wincomponents/xaudio.tzst",
+      "bytes": 2948932,
+      "sha256": "6ff3858ef14bbc676765b6e70e4e0ec2cfead0a26cfa6364313f120ce421a24e"
+    },
+    {
+      "proposedCategory": "wincomponents",
+      "sourcePackage": "w113",
+      "sourceArchive": "wincomponents/xaudio.tzst",
+      "file": "packages/w113/wincomponents/xaudio.tzst",
+      "bytes": 2681573,
+      "sha256": "128ab3f25a74ff371d381cc0e028e8e2101f72e434ff46b85f629921ee0e2683"
+    },
+    {
+      "proposedCategory": "vkd3d",
+      "sourcePackage": "hub4",
+      "sourceArchive": "dxwrapper/vkd3d-3.0.1.tzst",
+      "file": "packages/hub4/vkd3d/vkd3d-3.0.1.tzst",
+      "bytes": 4276404,
+      "sha256": "238a01e8a5fe5eca4f845c283dda0f766edd760b0fa52945bdd882c22b3b0bc0"
+    },
+    {
+      "proposedCategory": "gladio",
+      "sourcePackage": "w113",
+      "sourceArchive": "graphics_driver/gladio-1.2.tzst",
+      "file": "packages/w113/gladio/gladio-1.2.tzst",
+      "bytes": 107804,
+      "sha256": "27f338d69aeaad57c2f6de510e21c29930abac4155c1973935013384ebee0f5e"
+    },
+    {
+      "proposedCategory": "vortek",
+      "sourcePackage": "w113",
+      "sourceArchive": "graphics_driver/vortek-3.0.tzst",
+      "file": "packages/w113/vortek/vortek-3.0.tzst",
+      "bytes": 121640,
+      "sha256": "83fbaa573a36e99612ca83ffc0822cbac42bf5c11abac5c74a8bd82b6cee3621"
+    },
+    {
+      "proposedCategory": "virgl",
+      "sourcePackage": "w113",
+      "sourceArchive": "graphics_driver/virgl-23.1.9.tzst",
+      "file": "packages/w113/virgl/virgl-23.1.9.tzst",
+      "bytes": 3481269,
+      "sha256": "614b1edc8e47c57b2cbb2d96f9c7ab5f5b1a89038de618a58b2faf9c64380e09"
+    },
+    {
+      "proposedCategory": "zink",
+      "sourcePackage": "w113",
+      "sourceArchive": "graphics_driver/zink-22.2.5.tzst",
+      "file": "packages/w113/zink/zink-22.2.5.tzst",
+      "bytes": 3874501,
+      "sha256": "b9fc365f894a4b837cfd97861972e95c680b5e744691b508f49b9a06d9e3153c"
+    }
+  ]
+}
