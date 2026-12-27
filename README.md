@@ -21,7 +21,7 @@ Winlator Pulse 自建组件分发。组件包统一 `.tzst`（音色库 `.sf2`�
 - **DXVK/VKD3D 稳定版** → 自动同步 `Arihany/WinlatorWCPHub`（每周）
 - **VKD3D / D7VK / Box64 每夜版** → 自动同步 `nicholasx417/WinNative-Components`（每天）
 - **旧版/特殊版** → 手动收录自官方 `brunodev85/winlator`、`afeimod/winlator-mod`、`Vauzi-17/710`、`ajay9634/PcEmuFiles-Hub`
-- **虚拟按键配置** → `input_controls/`，官方配置 + 两个中文游戏配置，给在线导入用
+- **虚拟按键配置** → `input_controls/`，官方配置、整合包附带配置与中文游戏配置，给在线导入用
 
 ## 同步
 

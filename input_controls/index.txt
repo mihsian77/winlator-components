@@ -1,5 +1,8 @@
+ACT1.icp
+ACT2.icp
 Alien Versus Predator.icp
 Alpha Protocol.icp
+Baldurs Gate 3.icp
 Bioshock.icp
 Call of Juarez Gunslinger.icp
 Cyber Shadow.icp
@@ -13,6 +16,8 @@ Far Cry 4.icp
 Final Fantasy 8.icp
 Final Fantasy Type-0.icp
 FlatOut 2.icp
+FPS (BionicHub 4).icp
+FPS (Winlator 11.3).icp
 Front Mission Evolved.icp
 Gravity Circuit.icp
 GTA 5.icp
@@ -23,6 +28,7 @@ La Mulana.icp
 Marvel Ultimate Alliance.icp
 Mass Effect 2.icp
 Metro 2033.icp
+MUGEN.icp
 Oblivion.icp
 Prey.icp
 Psychonauts.icp
@@ -48,6 +54,8 @@ Turok 2.icp
 Turok Evolution.icp
 Ultima Underworld.icp
 Unepic.icp
+Virtual Gamepad (BionicHub 4).icp
+Virtual Gamepad (Winlator 11.3).icp
 Wolfenstein.icp
 Xanadu Next.icp
 Ys Origin.icp
