@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 """sync_components.py 关键纯逻辑回归测试，不访问网络。"""
+import io
 import os
+import sys
+import tarfile
 import tempfile
 import types
 import unittest
 from unittest import mock
 
+import zstandard
+
 import sync_components as sc
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+import patch_appid
 
 
 class VersionTest(unittest.TestCase):
@@ -90,6 +97,89 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(c1["entries"][0]["version"], [2, 0, 0])
         self.assertEqual(c1["schema"], 2)
         self.assertEqual(c1["category"], "dxvk")
+
+
+def _make_zstd_tar(files):
+    """把 {name: bytes 或 None 目录} 打成 zstd 压缩 tar，返回字节。"""
+    buf = io.BytesIO()
+    cctx = zstandard.ZstdCompressor()
+    with cctx.stream_writer(buf, closefd=False) as zw:
+        with tarfile.open(fileobj=zw, mode="w") as tar:
+            for name, data in files.items():
+                if data is None:
+                    info = tarfile.TarInfo(name)
+                    info.type = tarfile.DIRTYPE
+                    tar.addfile(info)
+                else:
+                    info = tarfile.TarInfo(name)
+                    info.size = len(data)
+                    tar.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
+
+
+class AppIdPatchTest(unittest.TestCase):
+    def test_patch_tree_regular_file_and_symlink(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "box64")
+            with open(path, "wb") as f:
+                f.write(b"ELF\0/data/data/com.winlator/files/rootfs/lib/ld.so\0")
+            os.symlink("/data/data/com.winlator/files/rootfs/lib", os.path.join(d, "lib"))
+            replaced, touched = sc.patch_app_id_tree(d)
+            self.assertEqual(replaced, 2)
+            self.assertEqual(touched, 2)
+            with open(path, "rb") as f:
+                data = f.read()
+            self.assertIn(b"com.moon.win", data)
+            self.assertNotIn(b"com.winlator", data)
+            self.assertEqual(os.readlink(os.path.join(d, "lib")),
+                             "/data/data/com.moon.win/files/rootfs/lib")
+
+    def test_convert_drops_profile_and_patches_utf16(self):
+        payload = (b"/data/data/com.winlator/files/rootfs/lib/ld.so"
+                   + "com.winlator".encode("utf-16-le"))
+        wcp = _make_zstd_tar({
+            "profile.json": b'{"type":"Box64"}',
+            "usr/local/bin/box64": payload,
+        })
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "box64.wcp")
+            dst = os.path.join(d, "box64.tzst")
+            with open(src, "wb") as f:
+                f.write(wcp)
+            sc.convert_zstd_wcp_to_tzst(src, dst)
+            with open(dst, "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as zr:
+                with tarfile.open(fileobj=zr, mode="r|") as tar:
+                    names = []
+                    data = b""
+                    for m in tar:
+                        names.append(m.name)
+                        if m.name == "usr/local/bin/box64":
+                            data = tar.extractfile(m).read()
+            self.assertNotIn("profile.json", names)
+            self.assertIn(b"com.moon.win", data)
+            self.assertNotIn(b"com.winlator", data)
+            self.assertNotIn("com.winlator".encode("utf-16-le"), data)
+
+    def test_patch_tzst_file_reports_and_rewrites(self):
+        payload = b"prefix/data/data/com.winlator/files/rootfs/lib"
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "turnip.tzst")
+            with open(path, "wb") as f:
+                f.write(_make_zstd_tar({
+                    "usr/share/vulkan/icd.d/freedreno_icd.aarch64.json": payload,
+                }))
+            baseline, replaced, residual = patch_appid.patch_file(path, check_only=True)
+            self.assertEqual((baseline, replaced, residual), (1, 0, 0))
+            baseline, replaced, residual = patch_appid.patch_file(path)
+            self.assertEqual((baseline, replaced, residual), (1, 1, 0))
+            self.assertEqual(patch_appid.patch_file(path, check_only=True), (0, 0, 0))
+            with open(path, "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as zr:
+                with tarfile.open(fileobj=zr, mode="r|") as tar:
+                    data = b""
+                    for m in tar:
+                        if m.name == "usr/share/vulkan/icd.d/freedreno_icd.aarch64.json":
+                            data = tar.extractfile(m).read()
+            self.assertIn(b"com.moon.win", data)
 
 
 if __name__ == "__main__":

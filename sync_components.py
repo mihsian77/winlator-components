@@ -22,6 +22,12 @@ TOKEN = os.environ.get("TOKEN", "")
 OUR_REPO = "mihsian77/winlator-components"
 # 每夜版只保留最近几个，避免天天堆一个新包
 NIGHTLY_KEEP = 3
+# WinRunner 的 applicationId 与 com.winlator 同为 12 字节，可按原位置换；WCP 解包后要连
+# ELF 解释器路径和 Vulkan ICD JSON 里的 /data/data/com.winlator 一起改掉。
+APP_ID_FROM = b"com.winlator"
+APP_ID_TO = b"com.moon.win"
+APP_ID_FROM_UTF16 = "com.winlator".encode("utf-16-le")
+APP_ID_TO_UTF16 = "com.moon.win".encode("utf-16-le")
 # 缺 digest 的资产默认只告警；显式加 --rehash-missing 才下载整包补算
 REHASH_MISSING = "--rehash-missing" in sys.argv
 
@@ -117,6 +123,60 @@ def parse_version_tuple(filename):
         return []
     return [int(x) for x in m.group(0).split('.')]
 
+def patch_app_id_tree(root):
+    """把解包目录里的 com.winlator 包名原位替换成 com.moon.win。
+
+    只改普通文件内容和符号链接目标，保持字节长度不变，不改文件名。
+    返回 (替换次数, 涉及文件数)。
+    """
+    if len(APP_ID_FROM) != len(APP_ID_TO):
+        raise ValueError("applicationId 必须等长，才能原位替换 ELF 路径")
+    replaced = 0
+    touched = 0
+    for dirpath, _dirnames, filenames in os.walk(root):
+        for name in filenames:
+            path = os.path.join(dirpath, name)
+            if os.path.islink(path):
+                target = os.readlink(path)
+                if "com.winlator" in target:
+                    os.unlink(path)
+                    os.symlink(target.replace("com.winlator", "com.moon.win"), path)
+                    replaced += target.count("com.winlator")
+                    touched += 1
+                continue
+            if not os.path.isfile(path):
+                continue
+            with open(path, "rb") as f:
+                data = f.read()
+            n = data.count(APP_ID_FROM) + data.count(APP_ID_FROM_UTF16)
+            if not n:
+                continue
+            data = data.replace(APP_ID_FROM, APP_ID_TO)
+            data = data.replace(APP_ID_FROM_UTF16, APP_ID_TO_UTF16)
+            with open(path, "wb") as f:
+                f.write(data)
+            replaced += n
+            touched += 1
+    return replaced, touched
+
+def _prepare_extracted_wcp(tmpdir):
+    """删掉 official-line 不用的 profile.json，并把组件内嵌包名换成 WinRunner 的。"""
+    profile_path = os.path.join(tmpdir, 'profile.json')
+    if os.path.exists(profile_path):
+        os.remove(profile_path)
+    return patch_app_id_tree(tmpdir)
+
+def _pack_tzst_tree(tmpdir, tzst_path):
+    with open(tzst_path, 'wb') as f:
+        cctx = zstd.ZstdCompressor(level=3)
+        with cctx.stream_writer(f) as compressor:
+            with tarfile.open(fileobj=compressor, mode='w') as tar:
+                for root, dirs, files in os.walk(tmpdir):
+                    for file in files:
+                        file_path = os.path.join(root, file)
+                        arcname = os.path.relpath(file_path, tmpdir)
+                        tar.add(file_path, arcname=arcname)
+
 def convert_zstd_wcp_to_tzst(wcp_path, tzst_path):
     """WCPHub 的 wcp (zstd) → tzst"""
     import tempfile, shutil
@@ -127,22 +187,8 @@ def convert_zstd_wcp_to_tzst(wcp_path, tzst_path):
             reader = dctx.stream_reader(f)
             with tarfile.open(fileobj=reader, mode='r:') as tar:
                 tar.extractall(tmpdir, filter='data')
-        
-        # 删 profile.json
-        profile_path = os.path.join(tmpdir, 'profile.json')
-        if os.path.exists(profile_path):
-            os.remove(profile_path)
-        
-        # 重新打包成 tzst
-        with open(tzst_path, 'wb') as f:
-            cctx = zstd.ZstdCompressor(level=3)
-            with cctx.stream_writer(f) as compressor:
-                with tarfile.open(fileobj=compressor, mode='w') as tar:
-                    for root, dirs, files in os.walk(tmpdir):
-                        for file in files:
-                            file_path = os.path.join(root, file)
-                            arcname = os.path.relpath(file_path, tmpdir)
-                            tar.add(file_path, arcname=arcname)
+        _prepare_extracted_wcp(tmpdir)
+        _pack_tzst_tree(tmpdir, tzst_path)
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
@@ -154,22 +200,8 @@ def convert_xz_wcp_to_tzst(wcp_path, tzst_path):
         with lzma.open(wcp_path, 'rb') as f:
             with tarfile.open(fileobj=f, mode='r:') as tar:
                 tar.extractall(tmpdir, filter='data')
-        
-        # 删 profile.json
-        profile_path = os.path.join(tmpdir, 'profile.json')
-        if os.path.exists(profile_path):
-            os.remove(profile_path)
-        
-        # 重新打包成 tzst
-        with open(tzst_path, 'wb') as f:
-            cctx = zstd.ZstdCompressor(level=3)
-            with cctx.stream_writer(f) as compressor:
-                with tarfile.open(fileobj=compressor, mode='w') as tar:
-                    for root, dirs, files in os.walk(tmpdir):
-                        for file in files:
-                            file_path = os.path.join(root, file)
-                            arcname = os.path.relpath(file_path, tmpdir)
-                            tar.add(file_path, arcname=arcname)
+        _prepare_extracted_wcp(tmpdir)
+        _pack_tzst_tree(tmpdir, tzst_path)
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
