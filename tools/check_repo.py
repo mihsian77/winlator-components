@@ -16,7 +16,7 @@ import sys
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 SHA_LINE = re.compile(r"^([0-9a-f]{64})  (.+)$")
-RESERVED_DIRS = {"docs", "tools", "tests", ".github", "input_controls", "__pycache__"}
+RESERVED_DIRS = {"docs", "tools", "tests", ".github", "input_controls", "moonlator", "__pycache__"}
 REQUIRED = ["index.txt", "sha256.txt", "meta.json", "catalog.json"]
 
 
@@ -200,6 +200,25 @@ def check_input_controls(root, errors, warnings):
             warnings.append(f"input_controls: 例外目录出现了 {extra}，请确认是否符合预期")
 
 
+def check_moonlator(root, errors):
+    path = os.path.join(root, "moonlator", "contents.json")
+    if not os.path.isfile(path):
+        return
+    try:
+        from gen_moonlator_catalog import build_entries, render
+    except Exception as e:
+        errors.append(f"moonlator: 无法加载生成脚本: {e}")
+        return
+    try:
+        with open(path, encoding="utf-8") as f:
+            current = f.read()
+    except Exception as e:
+        errors.append(f"moonlator/contents.json: 读取失败 {e}")
+        return
+    if current != render(build_entries(root)):
+        errors.append("moonlator/contents.json 与本地 catalog 不一致，请运行 tools/gen_moonlator_catalog.py")
+
+
 def find_release_dirs(root):
     names = []
     for name in sorted(os.listdir(root)):
@@ -227,6 +246,7 @@ def main():
     for name in releases:
         check_release(args.root, name, errors, warnings)
     check_input_controls(args.root, errors, warnings)
+    check_moonlator(args.root, errors)
 
     for w in warnings:
         print(f"WARN  {w}")
@@ -235,7 +255,7 @@ def main():
     if errors:
         print(f"\n检查未通过：{len(errors)} 个错误")
         return 1
-    print(f"检查通过：{len(releases)} 个 release 分类 + input_controls")
+    print(f"检查通过：{len(releases)} 个 release 分类 + input_controls + moonlator")
     return 0
 
 

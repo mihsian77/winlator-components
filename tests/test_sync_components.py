@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """sync_components.py 关键纯逻辑回归测试，不访问网络。"""
 import io
+import json
 import os
 import sys
 import tarfile
@@ -14,6 +15,7 @@ import zstandard
 import sync_components as sc
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import patch_appid
+import gen_moonlator_catalog
 
 
 class VersionTest(unittest.TestCase):
@@ -180,6 +182,28 @@ class AppIdPatchTest(unittest.TestCase):
                         if m.name == "usr/share/vulkan/icd.d/freedreno_icd.aarch64.json":
                             data = tar.extractfile(m).read()
             self.assertIn(b"com.moon.win", data)
+
+
+class MoonlatorCatalogTest(unittest.TestCase):
+    def test_entries_cover_only_windows_side_components(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        entries = gen_moonlator_catalog.build_entries(root)
+        self.assertTrue(entries)
+        types = {e["type"] for e in entries}
+        self.assertEqual(types, {"DXVK", "VKD3D", "D7VK"})
+        keys = [(e["type"], e["verName"].lower()) for e in entries]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertTrue(all(e["sha256"] and len(e["sha256"]) == 64 for e in entries))
+        self.assertTrue(all("-dev" not in e["verName"] for e in entries))
+
+    def test_contents_matches_local_catalogs(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        path = os.path.join(root, "moonlator", "contents.json")
+        if not os.path.isfile(path):
+            self.skipTest("moonlator/contents.json 尚未生成")
+        with open(path, encoding="utf-8") as f:
+            current = json.load(f)
+        self.assertEqual(current, gen_moonlator_catalog.build_entries(root))
 
 
 if __name__ == "__main__":

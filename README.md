@@ -1,12 +1,13 @@
 # Winlator 组件仓库
 
-WinRunner（官方线）用的组件分发。组件包统一 `.tzst`（音色库 `.sf2`）；
+WinRunner（官方线）和 moonlator（Bionic 线）用的组件分发。组件包统一 `.tzst`（音色库 `.sf2`）；
 `input_controls/` 是例外，见下。
 
-包内嵌的 `/data/data/com.winlator` 路径会在转换时替换成 WinRunner 的 12 字节
-applicationId `com.moon.win`（box64 的 ELF 解释器和 Turnip 的 Vulkan ICD JSON 都靠
-这层路径找 rootfs）。手工上传或历史遗留的 `.tzst` 用 `tools/patch_appid.py` 处理。
-WinRunner 运行时从本仓的 `<分类>/index.txt` 取文件名，再从对应 release 下载资产。
+Box64 / Turnip 这类 native 包内嵌的 `/data/data/com.winlator` 路径会在转换时替换成
+WinRunner 的 12 字节 applicationId `com.moon.win`（box64 的 ELF 解释器和 Turnip 的
+Vulkan ICD JSON 都靠这层路径找 rootfs）。手工上传或历史遗留的 `.tzst` 用
+`tools/patch_appid.py` 处理。WinRunner 运行时从本仓的 `<分类>/index.txt` 取文件名，
+再从对应 release 下载资产。
 
 ## 目录结构
 
@@ -27,6 +28,16 @@ WinRunner 运行时从本仓的 `<分类>/index.txt` 取文件名，再从对应
 - **VKD3D / D7VK / Box64 每夜版** → 自动同步 `nicholasx417/WinNative-Components`（每天）
 - **旧版/特殊版** → 手动收录自官方 `brunodev85/winlator`、`afeimod/winlator-mod`、`Vauzi-17/710`、`ajay9634/PcEmuFiles-Hub`
 - **虚拟按键配置** → `input_controls/`，官方配置 + 两个中文游戏配置，给在线导入用
+
+## moonlator 内容目录
+
+`moonlator/contents.json` 给 moonlator（Bionic 线）的组件列表用，只收 DXVK / VKD3D /
+D7VK 这类 Windows 侧 DLL 包，它们不依赖 Android applicationId。Box64 / Turnip 的
+native 包嵌了 WinRunner 的 `com.moon.win` 路径，不放进这个目录。
+
+目录用 `python3 tools/gen_moonlator_catalog.py` 从本地 release 的 `catalog.json` 生成，
+每条带 release 下载地址和 `sha256`；改了组件清单后重新生成：
+`python3 tools/gen_moonlator_catalog.py --check` 可检查是否过期。
 
 ## 同步
 
