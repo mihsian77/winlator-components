@@ -47,7 +47,7 @@ def scan_stream(path):
 def _rewrite_archive(src_path, dst_path):
     replaced = 0
     dctx = zstandard.ZstdDecompressor()
-    cctx = zstandard.ZstdCompressor(level=3)
+    cctx = zstandard.ZstdCompressor(level=19)
     with open(src_path, "rb") as fin, dctx.stream_reader(fin) as zr, \
             open(dst_path, "wb") as fout, cctx.stream_writer(fout, closefd=False) as zw, \
             tarfile.open(fileobj=zr, mode="r|") as src, \
