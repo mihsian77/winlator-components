@@ -1,7 +1,12 @@
-# Winlator Pulse 组件仓库
+# Winlator 组件仓库
 
-Winlator Pulse 自建组件分发。组件包统一 `.tzst`（音色库 `.sf2`）；
+WinRunner（官方线）用的组件分发。组件包统一 `.tzst`（音色库 `.sf2`）；
 `input_controls/` 是例外，见下。
+
+包内嵌的 `/data/data/com.winlator` 路径会在转换时替换成 WinRunner 的 12 字节
+applicationId `com.moon.win`（box64 的 ELF 解释器和 Turnip 的 Vulkan ICD JSON 都靠
+这层路径找 rootfs）。手工上传或历史遗留的 `.tzst` 用 `tools/patch_appid.py` 处理。
+WinRunner 运行时从本仓的 `<分类>/index.txt` 取文件名，再从对应 release 下载资产。
 
 ## 目录结构
 
@@ -34,4 +39,6 @@ Winlator Pulse 自建组件分发。组件包统一 `.tzst`（音色库 `.sf2`�
 
 - `python3 tools/check_repo.py`：离线核对各分类四件套一致性和 input_controls 索引
 - `python3 -m unittest discover -s tests`：同步脚本回归测试
-- 两个同步 workflow 在提交前会跑上面两条；`.github/workflows/check-repo.yml` 在 push / PR / 手动触发时也会跑
+- `python3 tools/patch_appid.py --check <file.tzst>`：检查包内是否还残留 `com.winlator`
+- `python3 tools/patch_appid.py <file.tzst>`：原地改写成 `com.moon.win` 并校验残留清零
+- 两个同步 workflow 在提交前会跑前两条；`.github/workflows/check-repo.yml` 在 push / PR / 手动触发时也会跑
