@@ -18,8 +18,10 @@ Vulkan ICD JSON 都靠这层路径找 rootfs）。手工上传或历史遗留的
 - `meta.json`：`{文件名: {size, created, sha256}}`
 - `catalog.json`：结构化清单（schema 2），字段口径见 `docs/SCHEMA.md`
 
-`input_controls/` 例外：只有 `.icp` 文件和手工维护的 `index.txt`，
-没有 release，没有 `sha256.txt` / `meta.json` / `catalog.json`，不走 `sync_components.py`。
+`input_controls/` 例外：`.icp` 文件 + 手工维护的 `index.txt` + Pack v1 的 `manifest.json`，
+不参与四件套，没有 `sha256.txt` / `meta.json` / `catalog.json`，不走 `sync_components.py`。
+Pack v1 另发独立的 `input-controls-v1` Release（zip / manifest / index / 校验报告），
+目录说明、兼容约定和来源见 `input_controls/README.md`。
 
 ## 来源
 
@@ -27,7 +29,7 @@ Vulkan ICD JSON 都靠这层路径找 rootfs）。手工上传或历史遗留的
 - **DXVK/VKD3D 稳定版** → 自动同步 `Arihany/WinlatorWCPHub`（每周）
 - **VKD3D / D7VK / Box64 每夜版** → 自动同步 `nicholasx417/WinNative-Components`（每天）
 - **旧版/特殊版** → 手动收录自官方 `brunodev85/winlator`、`afeimod/winlator-mod`、`Vauzi-17/710`、`ajay9634/PcEmuFiles-Hub`
-- **虚拟按键配置** → `input_controls/`，官方配置 + 两个中文游戏配置，给在线导入用
+- **虚拟按键配置** → `input_controls/`，官方配置 + 两个中文游戏配置 + Pack v1（通用 / 场景 / 游戏专用），给在线导入和本地文件导入用
 
 ## moonlator 内容目录
 
@@ -48,8 +50,8 @@ native 包嵌了 WinRunner 的 `com.moon.win` 路径，不放进这个目录。
 
 ## 校验
 
-- `python3 tools/check_repo.py`：离线核对各分类四件套一致性和 input_controls 索引
-- `python3 -m unittest discover -s tests`：同步脚本回归测试
+- `python3 tools/check_repo.py`：离线核对各分类四件套一致性、input_controls 索引与 Pack v1 manifest
+- `python3 -m unittest discover -s tests`：同步脚本、目录校验与按键包回归测试
 - `python3 tools/patch_appid.py --check <file.tzst>`：检查包内是否还残留 `com.winlator`
 - `python3 tools/patch_appid.py <file.tzst>`：原地改写成 `com.moon.win` 并校验残留清零
 - 两个同步 workflow 在提交前会跑前两条；`.github/workflows/check-repo.yml` 在 push / PR / 手动触发时也会跑

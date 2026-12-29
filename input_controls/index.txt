@@ -53,3 +53,24 @@ Xanadu Next.icp
 Ys Origin.icp
 五气魔兽争霸3.icp
 三国群英传7.icp
+U01_Xbox_Gamepad.icp
+U02_Touchpad_Mouse.icp
+U03_Keyboard_Mouse.icp
+S01_FPS.icp
+S02_RTS.icp
+S03_MOBA.icp
+S04_ARPG.icp
+S05_Racing.icp
+S06_Fighting.icp
+S07_Platformer.icp
+S08_PointClick.icp
+G01_GTA_V.icp
+G02_GTA_SA.icp
+G03_Skyrim.icp
+G04_Fallout_NV.icp
+G05_Far_Cry_3.icp
+G06_Dark_Souls.icp
+G07_NFS_MW_2005.icp
+G08_AC_IV.icp
+G09_RE5.icp
+G10_MUGEN.icp
