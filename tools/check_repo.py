@@ -198,6 +198,14 @@ def check_input_controls(root, errors, warnings):
     for extra in ("sha256.txt", "meta.json", "catalog.json"):
         if os.path.exists(os.path.join(d, extra)):
             warnings.append(f"input_controls: 例外目录出现了 {extra}，请确认是否符合预期")
+    try:
+        from check_input_controls import check_manifest
+    except Exception as e:
+        errors.append(f"input_controls: 无法加载校验脚本: {e}")
+        return
+    m_errors, m_warnings = check_manifest(root)
+    errors.extend(m_errors)
+    warnings.extend(m_warnings)
 
 
 def check_moonlator(root, errors):

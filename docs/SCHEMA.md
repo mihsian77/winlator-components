@@ -2,7 +2,7 @@
 
 每分类目录多一个 `catalog.json`，与 index.txt / sha256.txt / meta.json 并存。
 旧三件套格式与内容一律不动，旧安装器不受影响。
-`input_controls/` 是例外目录：没有 `catalog.json`，详见文末。
+`input_controls/` 是例外目录：没有 `catalog.json`，使用独立 manifest，详见文末。
 
 ## 顶层
 
@@ -80,7 +80,11 @@
 
 `input_controls/` 不适用本文件：
 
-- 只有 `.icp` 虚拟按键配置文件和手工维护顺序的 `index.txt`
-- 没有 `sha256.txt` / `meta.json` / `catalog.json`
-- 没有对应 GitHub release，不在 `update_index()` 的处理范围里，也不进上面四件套
+- `.icp` 虚拟按键配置文件 + 手工维护顺序的 `index.txt` + Pack v1 的 `manifest.json`
+- 没有 `sha256.txt` / `meta.json` / `catalog.json`，不进上面四件套
+- Pack v1 有独立的 `input-controls-v1` Release（zip / manifest / index / 校验报告），不在 `update_index()` 的处理范围里
 - `sync_components.py` 不会改写这个目录，改动请手动提交
+- `manifest.json` 的 `schemaVersion` 为 1，顶层包含 `pack` / `version` / `license` / `categories` / `compatibility` / `items`；
+  每项包含 `file`、`name`、`category`、`game`、`aliases`、`tags`、`size`、`sha256`、`source`、`author`、`license`、
+  `redistributable`、`compat`、`recommendedAspectRatios`、`orientation`、`notes`、`references`、`knownIssues`。
+- 离线校验由 `tools/check_input_controls.py` 执行，并从 `tools/check_repo.py` 调用

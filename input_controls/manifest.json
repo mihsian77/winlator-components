@@ -1,0 +1,929 @@
+{
+  "schemaVersion": 1,
+  "pack": "pulse-input-pack",
+  "version": "1.0.0",
+  "updated": "2026-12-29",
+  "description": "WinRunner（官方线）与 moonlator（Bionic 线）共用的通用、场景和游戏专用按键配置包",
+  "license": "MIT (original layouts); third-party game bindings are functional references credited in notes",
+  "categories": [
+    {
+      "id": "universal",
+      "title": "通用按键"
+    },
+    {
+      "id": "scenario",
+      "title": "按键场景"
+    },
+    {
+      "id": "game",
+      "title": "游戏专用"
+    }
+  ],
+  "compat": [
+    "winrunner",
+    "moonlator"
+  ],
+  "items": [
+    {
+      "id": 101,
+      "file": "U01_Xbox_Gamepad.icp",
+      "name": "[通用] Xbox 手柄布局",
+      "category": "universal",
+      "tags": [
+        "gamepad",
+        "universal",
+        "template"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 15,
+      "size": 2714,
+      "sha256": "2080346c5e457bff6178576473119aede1997bec390d9a1caef59e946d817ad6",
+      "notes": "手柄布局模板；D-pad/双摇杆/ABXY/肩键/Start/Select/L3/R3，全键位有文字标签。",
+      "references": [
+        "官方 Virtual Gamepad (Winlator 11.3 / BionicHub 4)"
+      ],
+      "game": null,
+      "aliases": [
+        "Xbox",
+        "Gamepad",
+        "手柄",
+        "Virtual Gamepad"
+      ],
+      "knownIssues": [
+        "未真机验证；作为通用模板使用"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 102,
+      "file": "U02_Touchpad_Mouse.icp",
+      "name": "[通用] 鼠标触控板",
+      "category": "universal",
+      "tags": [
+        "mouse",
+        "touchpad",
+        "universal",
+        "point-click"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 11,
+      "size": 1892,
+      "sha256": "5d544fa87e285aa7df10eb776d00d2a3c8e8d783f45fbbbbd458bd4b8f123700",
+      "notes": "触控板光标 + 左右键/滚轮 + 常用导航键，适合启动器、视觉小说、点击游戏和需要鼠标但不便用原生触控板的场景。",
+      "references": [
+        "官方配置 + winebox64 Keyboard QWERTY 思路"
+      ],
+      "game": null,
+      "aliases": [
+        "Mouse",
+        "Touchpad",
+        "触控板",
+        "鼠标"
+      ],
+      "knownIssues": [
+        "未真机验证；作为通用模板使用"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 103,
+      "file": "U03_Keyboard_Mouse.icp",
+      "name": "[通用] 键盘鼠标混合",
+      "category": "universal",
+      "tags": [
+        "keyboard",
+        "mouse",
+        "universal",
+        "look"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 13,
+      "size": 2137,
+      "sha256": "6d0aef7e54aa63354be6aefc018e2fa9c2c787c254eb8ddcc47c44ed60eb2cf5",
+      "notes": "WASD + 右侧滑动视角区 + 鼠标/常用动作键；没有游戏专用键位时的通用起点。",
+      "references": [
+        "官方 FPS (Winlator 11.3) 的 mouseMoveMode 用法"
+      ],
+      "game": null,
+      "aliases": [
+        "Keyboard Mouse",
+        "WASD",
+        "键盘鼠标"
+      ],
+      "knownIssues": [
+        "未真机验证；作为通用模板使用"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 111,
+      "file": "S01_FPS.icp",
+      "name": "[场景] FPS 射击",
+      "category": "scenario",
+      "tags": [
+        "scenario",
+        "fps",
+        "shooter",
+        "look"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 13,
+      "size": 2133,
+      "sha256": "0c80136102e3749438abe3975c13c3986f1406bcb980b6f6caa36bc04bb6fac7",
+      "notes": "第一人称射击场景：WASD、纯视角滑动区、开火/瞄准、换弹/交互/跳跃/奔跑/下蹲、武器 1/2。",
+      "references": [
+        "官方 FPS (Winlator 11.3) 键位思路",
+        "Bannerlator Discord GTA V / MW2 键位"
+      ],
+      "game": null,
+      "aliases": [
+        "FPS",
+        "第一人称射击",
+        "Shooter"
+      ],
+      "knownIssues": [
+        "未真机验证；不同游戏默认键位不同，导入后可编辑"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 112,
+      "file": "S02_RTS.icp",
+      "name": "[场景] RTS 即时战略",
+      "category": "scenario",
+      "tags": [
+        "scenario",
+        "rts",
+        "strategy",
+        "mouse"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 15,
+      "size": 2463,
+      "sha256": "5368f53cb963762bd2ec9737b5ba39e2efd5afa1c5db19d5b657e0e6f7370928",
+      "notes": "即时战略：左侧大触控板控光标、左右键、方向键平移、QWERT 热键、123 编队、空格/回车/ESC。",
+      "references": [
+        "官方 RTS (controls-1) 思路",
+        "Bannerlator GTA V D-pad/键位分组参考"
+      ],
+      "game": null,
+      "aliases": [
+        "RTS",
+        "即时战略",
+        "Real-time strategy"
+      ],
+      "knownIssues": [
+        "未真机验证；不同游戏默认键位不同，导入后可编辑"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 113,
+      "file": "S03_MOBA.icp",
+      "name": "[场景] MOBA 竞技",
+      "category": "scenario",
+      "tags": [
+        "scenario",
+        "moba",
+        "mouse"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 17,
+      "size": 2753,
+      "sha256": "b2dac55eefeeadf408c2f682e2b7ed0130b5eb55b4a9594981f2d62a9f69ef9b",
+      "notes": "MOBA：QWER + D/F + 物品 1-4，右侧触控板移动光标，右键移动/左键攻击，B 回城，空格居中镜头。",
+      "references": [
+        "Bannerlator LoL/Dota 类键位常识（键位因游戏而异，可编辑）"
+      ],
+      "game": null,
+      "aliases": [
+        "MOBA",
+        "多人在线战术竞技"
+      ],
+      "knownIssues": [
+        "未真机验证；不同游戏默认键位不同，导入后可编辑"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 114,
+      "file": "S04_ARPG.icp",
+      "name": "[场景] ARPG 动作角色扮演",
+      "category": "scenario",
+      "tags": [
+        "scenario",
+        "arpg",
+        "mmo",
+        "look"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 13,
+      "size": 2139,
+      "sha256": "e5aca34230e44f2bfcef47be73205b515665cca1816a623c2d6d3082824c83ed",
+      "notes": "动作角色扮演：WASD + 滑动视角、左键攻击/右键技能、QER 技能、1/2 药水、F 交互、背包/菜单。",
+      "references": [
+        "官方 ARPG 类配置布局思路"
+      ],
+      "game": null,
+      "aliases": [
+        "ARPG",
+        "动作角色扮演",
+        "Action RPG"
+      ],
+      "knownIssues": [
+        "未真机验证；不同游戏默认键位不同，导入后可编辑"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 115,
+      "file": "S05_Racing.icp",
+      "name": "[场景] 竞速赛车",
+      "category": "scenario",
+      "tags": [
+        "scenario",
+        "racing",
+        "driving"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 14,
+      "size": 2243,
+      "sha256": "9da377a87b654ea28717f438b66a753533e2ce894e3ebb623f45a7e45ba84d25",
+      "notes": "竞速：左右转向、油门/刹车、手刹、氮气、重置、视角/后视、菜单。箭头按钮用 1-5 号通用图标。",
+      "references": [
+        "Bannerlator Discord NFS MW 键位",
+        "winebox64 NFS MW 2012 布局参考"
+      ],
+      "game": null,
+      "aliases": [
+        "Racing",
+        "Driving",
+        "赛车",
+        "驾驶"
+      ],
+      "knownIssues": [
+        "未真机验证；不同游戏默认键位不同，导入后可编辑"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 116,
+      "file": "S06_Fighting.icp",
+      "name": "[场景] 格斗街机",
+      "category": "scenario",
+      "tags": [
+        "scenario",
+        "fighting",
+        "arcade"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 10,
+      "size": 1591,
+      "sha256": "796a758821b75db0c27c0075ecb8569aae087676cfef8665f7bc465729b07ffe",
+      "notes": "格斗/街机：WASD 方向 + JKL/UIO 六键（对应 MUGEN 默认 LP/MP/HP/LK/MK/HK），Enter 开始，P 暂停，Esc 退出。",
+      "references": [
+        "MUGEN 默认键位",
+        "Bannerlator OPENBOR 键位布局思路"
+      ],
+      "game": null,
+      "aliases": [
+        "Fighting",
+        "Arcade",
+        "格斗",
+        "街机"
+      ],
+      "knownIssues": [
+        "未真机验证；不同游戏默认键位不同，导入后可编辑"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 117,
+      "file": "S07_Platformer.icp",
+      "name": "[场景] 平台动作",
+      "category": "scenario",
+      "tags": [
+        "scenario",
+        "platformer",
+        "retro"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 8,
+      "size": 1320,
+      "sha256": "a34d51af72195dba4874acd1c95b325bccd99d0887fd90b28f906b796bfd7556",
+      "notes": "平台跳跃：方向键 + 跳跃/动作/切换/奔跑，Enter/P/Esc 菜单；也适合 2D 独立游戏。",
+      "references": [
+        "官方平台类配置布局思路"
+      ],
+      "game": null,
+      "aliases": [
+        "Platformer",
+        "Retro",
+        "平台跳跃",
+        "2D"
+      ],
+      "knownIssues": [
+        "未真机验证；不同游戏默认键位不同，导入后可编辑"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 118,
+      "file": "S08_PointClick.icp",
+      "name": "[场景] 点击冒险/视觉小说",
+      "category": "scenario",
+      "tags": [
+        "scenario",
+        "pointclick",
+        "visual-novel",
+        "mouse"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 9,
+      "size": 1548,
+      "sha256": "446bd795ad44d36dd001aca70b2ca8700e0101cb47371472cf31ad0556628b7e",
+      "notes": "点击冒险/视觉小说：大触控板 + 点击/右键 + 跳过/下一句/自动/隐藏界面/菜单。",
+      "references": [
+        "winebox64 Keyboard QWERTY 与 Bannerlator 触控板思路"
+      ],
+      "game": null,
+      "aliases": [
+        "Point & Click",
+        "Visual Novel",
+        "点击冒险",
+        "视觉小说"
+      ],
+      "knownIssues": [
+        "未真机验证；不同游戏默认键位不同，导入后可编辑"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 121,
+      "file": "G01_GTA_V.icp",
+      "name": "[游戏] GTA 5",
+      "category": "game",
+      "tags": [
+        "game",
+        "gta5",
+        "rockstar",
+        "look"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 13,
+      "size": 2134,
+      "sha256": "3a26592ecec978c41ec5ab9470f9f5b66c16e534cce62aa814b7cdb345cb74ce",
+      "notes": "GTA 5 PC 键位：WASD+视角区、LMB/RMB、Space/F/Shift/Q/R/V/C/Tab/Esc，键位参考社区 GTA V 布局。",
+      "references": [
+        "Bannerlator Discord GTA V (Sr.Ed_137)"
+      ],
+      "game": "Grand Theft Auto V",
+      "aliases": [
+        "GTA V",
+        "GTA5",
+        "Grand Theft Auto 5",
+        "GTA 5"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 122,
+      "file": "G02_GTA_SA.icp",
+      "name": "[游戏] GTA 圣安地列斯",
+      "category": "game",
+      "tags": [
+        "game",
+        "gtasa",
+        "rockstar",
+        "look"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 14,
+      "size": 2311,
+      "sha256": "8ecb65428d4fc574355c3f3b1bd7372c54ff9456ae3f9b57112f965dbd7169a8",
+      "notes": "GTA San Andreas PC 键位：WASD+视角区、LMB/RMB、Space/Shift/F/Q/E/Tab/Del/Enter/C/Esc；参考社区配置保留常用快捷入口。",
+      "references": [
+        "winebox64 GTA SA",
+        "Bannerlator GTA V 键位结构"
+      ],
+      "game": "Grand Theft Auto: San Andreas",
+      "aliases": [
+        "GTA SA",
+        "GTA San Andreas",
+        "圣安地列斯",
+        "GTASA"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 123,
+      "file": "G03_Skyrim.icp",
+      "name": "[游戏] 上古卷轴 5 天际",
+      "category": "game",
+      "tags": [
+        "game",
+        "skyrim",
+        "rpg",
+        "look"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 16,
+      "size": 2617,
+      "sha256": "b0c869464b38dba373211f963a4975cf5b01caa7500b0dd38f53c830bd687428",
+      "notes": "Skyrim PC 键位：WASD+视角区、LMB/RMB、E/Space/Alt/Ctrl/Z/F/R/T/F5/F9/Tab/Esc；参考社区 Skyrim 配置。",
+      "references": [
+        "Bannerlator Discord Skyrim (Sr.Ed_137)"
+      ],
+      "game": "The Elder Scrolls V: Skyrim",
+      "aliases": [
+        "Skyrim",
+        "TESV",
+        "上古卷轴5",
+        "天际"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 124,
+      "file": "G04_Fallout_NV.icp",
+      "name": "[游戏] 辐射 新维加斯",
+      "category": "game",
+      "tags": [
+        "game",
+        "fallout",
+        "falloutnv",
+        "rpg",
+        "look"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 19,
+      "size": 3061,
+      "sha256": "d172584dd89341ed4f6746603d4e2da322b9cf810a446a4072f0128a825f9f10",
+      "notes": "Fallout: New Vegas PC 键位：WASD+视角区、LMB/RMB、E/Space/Ctrl/R/V/F/T/F5/F9、快捷栏 1/3/4/5/6；参考社区配置。",
+      "references": [
+        "Bannerlator Discord Fallout NV (Sr.Ed_137)"
+      ],
+      "game": "Fallout: New Vegas",
+      "aliases": [
+        "Fallout NV",
+        "FNV",
+        "新维加斯"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 125,
+      "file": "G05_Far_Cry_3.icp",
+      "name": "[游戏] 孤岛惊魂 3",
+      "category": "game",
+      "tags": [
+        "game",
+        "farcry3",
+        "fps",
+        "look"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 15,
+      "size": 2443,
+      "sha256": "3cf4a60094de5f037f612ecfb7dbd26a41387996ce79cbf3f3ace3338f231749",
+      "notes": "Far Cry 3 PC 键位：WASD+视角区、LMB/RMB、Space/Shift/C/E/Q/R/F/Z/1/M/Esc；参考社区 Far Cry 3 配置。",
+      "references": [
+        "Bannerlator Discord Far Cry 3 (Sr.Ed_137)"
+      ],
+      "game": "Far Cry 3",
+      "aliases": [
+        "FC3",
+        "孤岛惊魂3"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 126,
+      "file": "G06_Dark_Souls.icp",
+      "name": "[游戏] 黑暗之魂",
+      "category": "game",
+      "tags": [
+        "game",
+        "darksouls",
+        "gamepad"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 14,
+      "size": 2545,
+      "sha256": "dbcc588e11e7722061033db20f82d635476e66329323003a80a410a61718f264",
+      "notes": "黑暗之魂虚拟手柄：左摇杆+方向键+右摇杆触控区+ABXY+LB/LT/RB/RT+Start/Select/R3；DYNAMIC_STICK 改为通用 STICK/TRACKPAD。",
+      "references": [
+        "Bannerlator Discord Dark Souls (Sr.Ed_137)"
+      ],
+      "game": "Dark Souls",
+      "aliases": [
+        "Dark Souls: Prepare to Die Edition",
+        "Darksouls",
+        "黑暗之魂"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 127,
+      "file": "G07_NFS_MW_2005.icp",
+      "name": "[游戏] 极品飞车 最高通缉 2005",
+      "category": "game",
+      "tags": [
+        "game",
+        "nfsmw",
+        "racing"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 16,
+      "size": 2576,
+      "sha256": "dfd551195340cb5e400f17195d57e890a553a9cdf2d21509b668e3c5a06d8cb1",
+      "notes": "NFS Most Wanted 2005 PC 键位：方向键转向/油门刹车、Space 手刹、Ctrl_R 氮气、Alt、R 重置、C/L 视角、M/T/Tab/Enter/Bksp/Esc；参考社区配置。",
+      "references": [
+        "Bannerlator Discord NFS MW (Sr.Ed_137)"
+      ],
+      "game": "Need for Speed: Most Wanted (2005)",
+      "aliases": [
+        "NFS Most Wanted 2005",
+        "NFSMW",
+        "NFS MW",
+        "极品飞车9"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 128,
+      "file": "G08_AC_IV.icp",
+      "name": "[游戏] 刺客信条 4 黑旗",
+      "category": "game",
+      "tags": [
+        "game",
+        "ac4",
+        "assassinscreed",
+        "look"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 14,
+      "size": 2298,
+      "sha256": "843a6b1b3b1bb7b3574c69f38f4636866dbd06863355c42a2bcbc3313cc3de3b",
+      "notes": "AC IV: Black Flag PC 键位：WASD+视角区、LMB/RMB、Space/Alt/Ctrl/F/Q/R/V/Tab/Esc；LEFT 键用文字标签按钮。",
+      "references": [
+        "Bannerlator Discord AC IV (Sr.Ed_137)"
+      ],
+      "game": "Assassin's Creed IV: Black Flag",
+      "aliases": [
+        "AC IV",
+        "AC4",
+        "ACBF",
+        "刺客信条4",
+        "黑旗"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 129,
+      "file": "G09_RE5.icp",
+      "name": "[游戏] 生化危机 5",
+      "category": "game",
+      "tags": [
+        "game",
+        "re5",
+        "residentevil",
+        "gamepad"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 13,
+      "size": 2380,
+      "sha256": "77ccfe651470c1ccfe5a2ab306da1bc7e23e2f56668a084714e3cdbc2ecdb0b9",
+      "notes": "生化危机 5 虚拟手柄：左摇杆+方向键+右摇杆+ABXY+LB/LT/RB/RT+Start/Select；键位来自 winebox64 现有配置。",
+      "references": [
+        "winebox64 Resident Evil 5 (Apache-2.0)"
+      ],
+      "game": "Resident Evil 5",
+      "aliases": [
+        "RE5",
+        "Biohazard 5",
+        "生化危机5"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    },
+    {
+      "id": 130,
+      "file": "G10_MUGEN.icp",
+      "name": "[游戏] MUGEN",
+      "category": "game",
+      "tags": [
+        "game",
+        "mugen",
+        "fighting"
+      ],
+      "source": "original",
+      "author": "mihsian77",
+      "license": "MIT",
+      "compat": [
+        "winrunner",
+        "moonlator"
+      ],
+      "elements": 10,
+      "size": 1582,
+      "sha256": "29523374de27435ac31b1e8d73fd8811e8a49efdba783789e062c7131eefc308",
+      "notes": "MUGEN：WASD 方向 + J/K/L/U/I/O 六攻击键（A/B/C/X/Y/Z 默认映射）+ Space/P/Esc；原 PR2 的 ARCADE_STICK 改为通用 D_PAD，避免目标 App 不识别。",
+      "references": [
+        "PR2 MUGEN (NeuralScale v6 / GPL-3.0 参考)"
+      ],
+      "game": "M.U.G.E.N",
+      "aliases": [
+        "MUGEN",
+        "Mugen"
+      ],
+      "knownIssues": [
+        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
+      ],
+      "recommendedAspectRatios": [
+        "16:9",
+        "20:9"
+      ],
+      "orientation": "landscape",
+      "redistributable": true
+    }
+  ],
+  "repository": "https://github.com/mihsian77/winlator-components",
+  "compatibility": {
+    "targets": [
+      "WinRunner (official-line fork)",
+      "moonlator (Bionic line)"
+    ],
+    "types": [
+      "BUTTON",
+      "D_PAD",
+      "STICK",
+      "TRACKPAD"
+    ],
+    "shapes": [
+      "CIRCLE",
+      "RECT",
+      "ROUND_RECT",
+      "SQUARE"
+    ],
+    "iconIds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "notes": [
+      "iconId 0 走文字，1-5 是两端语义一致的回车/方向箭头",
+      "不使用 RADIAL_MENU / MIDI_KEY / ARCADE_STICK / Bannerlator 扩展类型",
+      "mouseMoveMode 只写 true，不写 false",
+      "只使用两端共同支持的字段和标准绑定名"
+    ]
+  }
+}
