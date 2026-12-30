@@ -1,0 +1,231 @@
+{
+  "id": "531280dfe0301d5714e4f750d51a7009aef3cf96",
+  "name": "[游戏] 哈迪斯",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "STICK",
+      "shape": "CIRCLE",
+      "bindings": [
+        "GAMEPAD_LEFT_THUMB_UP",
+        "GAMEPAD_LEFT_THUMB_RIGHT",
+        "GAMEPAD_LEFT_THUMB_DOWN",
+        "GAMEPAD_LEFT_THUMB_LEFT"
+      ],
+      "scale": 1.05,
+      "x": 0.12,
+      "y": 0.73,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "STICK",
+      "shape": "CIRCLE",
+      "bindings": [
+        "GAMEPAD_RIGHT_THUMB_UP",
+        "GAMEPAD_RIGHT_THUMB_RIGHT",
+        "GAMEPAD_RIGHT_THUMB_DOWN",
+        "GAMEPAD_RIGHT_THUMB_LEFT"
+      ],
+      "scale": 1.0,
+      "x": 0.68,
+      "y": 0.72,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "D_PAD",
+      "shape": "CIRCLE",
+      "bindings": [
+        "GAMEPAD_DPAD_UP",
+        "GAMEPAD_DPAD_RIGHT",
+        "GAMEPAD_DPAD_DOWN",
+        "GAMEPAD_DPAD_LEFT"
+      ],
+      "scale": 0.7,
+      "x": 0.12,
+      "y": 0.4,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "GAMEPAD_BUTTON_Y",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.86,
+      "x": 0.9,
+      "y": 0.6,
+      "toggleSwitch": false,
+      "text": "特攻·Y",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "GAMEPAD_BUTTON_X",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.86,
+      "x": 0.82,
+      "y": 0.73,
+      "toggleSwitch": false,
+      "text": "攻击·X",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "GAMEPAD_BUTTON_B",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.86,
+      "x": 0.97,
+      "y": 0.73,
+      "toggleSwitch": false,
+      "text": "施法·B",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "GAMEPAD_BUTTON_A",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.86,
+      "x": 0.9,
+      "y": 0.86,
+      "toggleSwitch": false,
+      "text": "冲刺·A",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "GAMEPAD_BUTTON_L1",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.07,
+      "y": 0.1,
+      "toggleSwitch": false,
+      "text": "图鉴·LB",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "GAMEPAD_BUTTON_L2",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.07,
+      "y": 0.21,
+      "toggleSwitch": false,
+      "text": "召唤·LT",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "GAMEPAD_BUTTON_R1",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.93,
+      "y": 0.1,
+      "toggleSwitch": false,
+      "text": "互动·RB",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "GAMEPAD_BUTTON_R2",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.93,
+      "y": 0.21,
+      "toggleSwitch": false,
+      "text": "辅助·RT",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "GAMEPAD_BUTTON_SELECT",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.78,
+      "x": 0.41,
+      "y": 0.93,
+      "toggleSwitch": false,
+      "text": "Select",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "GAMEPAD_BUTTON_START",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.78,
+      "x": 0.59,
+      "y": 0.93,
+      "toggleSwitch": false,
+      "text": "Start",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "GAMEPAD_BUTTON_R3",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.7,
+      "x": 0.72,
+      "y": 0.93,
+      "toggleSwitch": false,
+      "text": "祝福·R3",
+      "iconId": 0
+    }
+  ]
+}

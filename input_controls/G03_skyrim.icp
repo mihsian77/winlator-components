@@ -1,0 +1,281 @@
+{
+  "id": "f9ff73d63c7250176e4cc58d874523ee87b9fe98",
+  "name": "[游戏] 上古卷轴 5 天际",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "STICK",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_W",
+        "KEY_D",
+        "KEY_S",
+        "KEY_A"
+      ],
+      "scale": 1.0,
+      "x": 0.1,
+      "y": 0.74,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "RECT",
+      "bindings": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 2.2,
+      "x": 0.67,
+      "y": 0.45,
+      "toggleSwitch": false,
+      "text": "视角",
+      "iconId": 0,
+      "mouseMoveMode": true,
+      "opacity": 0.18
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_LEFT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.88,
+      "y": 0.64,
+      "toggleSwitch": false,
+      "text": "攻击·左键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_RIGHT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.97,
+      "y": 0.64,
+      "toggleSwitch": false,
+      "text": "格挡·右键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_Z",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.88,
+      "y": 0.79,
+      "toggleSwitch": false,
+      "text": "龙吼·Z",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_E",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.97,
+      "y": 0.79,
+      "toggleSwitch": false,
+      "text": "交互·E",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SPACE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.85,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "跳·空格",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SHIFT_L",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.74,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "跑·Shift",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_CTRL_L",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.63,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "蹲·Ctrl",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_TAB",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.52,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "背包·Tab",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ESC",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.41,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "菜单·Esc",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_M",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "地图·M",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_T",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.16,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "等待·T",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_R",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.25,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "收刀·R",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_F5",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.34,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "快存·F5",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_F9",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.43,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "快读·F9",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_Q",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.24,
+      "toggleSwitch": false,
+      "text": "收藏·Q",
+      "iconId": 0
+    }
+  ]
+}

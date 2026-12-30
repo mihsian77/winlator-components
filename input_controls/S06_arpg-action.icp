@@ -1,0 +1,217 @@
+{
+  "id": "cb81bf9ca32540fea1eaaab963d02c2862d8b292",
+  "name": "[场景] 动作角色扮演",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "STICK",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_W",
+        "KEY_D",
+        "KEY_S",
+        "KEY_A"
+      ],
+      "scale": 1.0,
+      "x": 0.11,
+      "y": 0.74,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "RECT",
+      "bindings": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 2.2,
+      "x": 0.68,
+      "y": 0.46,
+      "toggleSwitch": false,
+      "text": "视角",
+      "iconId": 0,
+      "mouseMoveMode": true,
+      "opacity": 0.18
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_LEFT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.88,
+      "y": 0.82,
+      "toggleSwitch": false,
+      "text": "轻击·左键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_RIGHT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.97,
+      "y": 0.82,
+      "toggleSwitch": false,
+      "text": "重击·右键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_SHIFT_L",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.88,
+      "y": 0.66,
+      "toggleSwitch": false,
+      "text": "Shift",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_SPACE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.97,
+      "y": 0.66,
+      "toggleSwitch": false,
+      "text": "翻滚·空格",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_R",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.88,
+      "x": 0.88,
+      "y": 0.5,
+      "toggleSwitch": false,
+      "text": "喝药·R",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_F",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "技能·F",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_Q",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.25,
+      "toggleSwitch": false,
+      "text": "锁定·Q",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_E",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.16,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "交互·E",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_TAB",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.25,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "背包·Tab",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ESC",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.5,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "菜单·Esc",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_M",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.6,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "地图·M",
+      "iconId": 0
+    }
+  ]
+}

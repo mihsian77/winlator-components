@@ -80,11 +80,10 @@
 
 `input_controls/` 不适用本文件：
 
-- `.icp` 虚拟按键配置文件 + 手工维护顺序的 `index.txt` + Pack v1 的 `manifest.json`
+- `.icp` 虚拟按键配置文件（Pack v2.2 标准档）+ `index.txt`（一行一个文件名）+ Pack v2 的 `manifest.json`
 - 没有 `sha256.txt` / `meta.json` / `catalog.json`，不进上面四件套
-- Pack v1 有独立的 `input-controls-v1` Release（zip / manifest / index / 校验报告），不在 `update_index()` 的处理范围里
+- Pack v2.2 有独立的 `input-controls-v2` Release（zip / manifest / index / 校验报告），不在 `update_index()` 的处理范围里
 - `sync_components.py` 不会改写这个目录，改动请手动提交
-- `manifest.json` 的 `schemaVersion` 为 1，顶层包含 `pack` / `version` / `license` / `categories` / `compatibility` / `items`；
-  每项包含 `file`、`name`、`category`、`game`、`aliases`、`tags`、`size`、`sha256`、`source`、`author`、`license`、
-  `redistributable`、`compat`、`recommendedAspectRatios`、`orientation`、`notes`、`references`、`knownIssues`。
+- `manifest.json` 的 `schemaVersion` 为 2，顶层包含 `pack` / `name` / `version` / `license` / `categories` / `items`；
+  每项包含 `id`、`code`、`name`、`category`、`exportFile`、`elements` 等字段。
 - 离线校验由 `tools/check_input_controls.py` 执行，并从 `tools/check_repo.py` 调用

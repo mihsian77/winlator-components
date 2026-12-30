@@ -1,0 +1,199 @@
+{
+  "id": "4ee721cf2df5202b5790bbca1e8afe14b5f84ff2",
+  "name": "[游戏] 极品飞车：最高通缉（2005 / 2012）",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_LEFT",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 1.35,
+      "x": 0.1,
+      "y": 0.78,
+      "toggleSwitch": false,
+      "text": "左转·←",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_RIGHT",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 1.35,
+      "x": 0.26,
+      "y": 0.78,
+      "toggleSwitch": false,
+      "text": "右转·→",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_UP",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 1.5,
+      "x": 0.86,
+      "y": 0.8,
+      "toggleSwitch": false,
+      "text": "油门·↑",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_DOWN",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 1.35,
+      "x": 0.86,
+      "y": 0.58,
+      "toggleSwitch": false,
+      "text": "刹车·↓",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SPACE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.72,
+      "y": 0.84,
+      "toggleSwitch": false,
+      "text": "手刹·空格",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_CTRL_R",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.72,
+      "y": 0.72,
+      "toggleSwitch": false,
+      "text": "氮气·Ctrl",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SHIFT_L",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.72,
+      "y": 0.6,
+      "toggleSwitch": false,
+      "text": "Shift",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_R",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.88,
+      "y": 0.34,
+      "toggleSwitch": false,
+      "text": "重置·R",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_C",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.78,
+      "y": 0.34,
+      "toggleSwitch": false,
+      "text": "视角·C",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_H",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.68,
+      "y": 0.34,
+      "toggleSwitch": false,
+      "text": "喇叭·H",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ESC",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.5,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "菜单·Esc",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ENTER",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.6,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "确认·回车",
+      "iconId": 0
+    }
+  ]
+}

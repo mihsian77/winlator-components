@@ -1,0 +1,249 @@
+{
+  "id": "fe1101cfe48bfbd2ebb5f6ce57d864920c8df568",
+  "name": "[场景] FPS 射击（键鼠）",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "STICK",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_W",
+        "KEY_D",
+        "KEY_S",
+        "KEY_A"
+      ],
+      "scale": 1.0,
+      "x": 0.1,
+      "y": 0.74,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "RECT",
+      "bindings": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 2.2,
+      "x": 0.68,
+      "y": 0.46,
+      "toggleSwitch": false,
+      "text": "视角",
+      "iconId": 0,
+      "mouseMoveMode": true,
+      "opacity": 0.18
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_LEFT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.88,
+      "y": 0.64,
+      "toggleSwitch": false,
+      "text": "开火·左键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_RIGHT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.97,
+      "y": 0.64,
+      "toggleSwitch": false,
+      "text": "瞄准·右键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_R",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.88,
+      "y": 0.79,
+      "toggleSwitch": false,
+      "text": "换弹·R",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_1",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.79,
+      "y": 0.79,
+      "toggleSwitch": false,
+      "text": "换枪·1",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_E",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.97,
+      "y": 0.79,
+      "toggleSwitch": false,
+      "text": "交互·E",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SPACE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.84,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "跳·空格",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SHIFT_L",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.73,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "跑·Shift",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_CTRL_L",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.62,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "蹲·Ctrl",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_TAB",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.51,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "背包·Tab",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ESC",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.4,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "菜单·Esc",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_M",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "地图·M",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_Q",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.25,
+      "toggleSwitch": false,
+      "text": "技能·Q",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_F",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.14,
+      "toggleSwitch": false,
+      "text": "辅助·F",
+      "iconId": 0
+    }
+  ]
+}

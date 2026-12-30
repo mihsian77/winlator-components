@@ -1,0 +1,103 @@
+{
+  "id": "0b8e1733dcd384a4ee1387329a706cf4f14dbdde",
+  "name": "[游戏] 恶魔轮盘赌",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "TRACKPAD",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_MOVE_UP",
+        "MOUSE_MOVE_RIGHT",
+        "MOUSE_MOVE_DOWN",
+        "MOUSE_MOVE_LEFT"
+      ],
+      "scale": 1.6,
+      "x": 0.3,
+      "y": 0.55,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_LEFT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 1.05,
+      "x": 0.82,
+      "y": 0.72,
+      "toggleSwitch": false,
+      "text": "开枪·左键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_RIGHT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.93,
+      "y": 0.62,
+      "toggleSwitch": false,
+      "text": "查看·右键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SPACE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.86,
+      "y": 0.9,
+      "toggleSwitch": false,
+      "text": "继续·空格",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_A",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.75,
+      "y": 0.9,
+      "toggleSwitch": false,
+      "text": "道具·A",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ESC",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.12,
+      "toggleSwitch": false,
+      "text": "菜单·Esc",
+      "iconId": 0
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "id": "ce446a19121562d1ea3a615f70153fab8c27190c",
+  "name": "[场景] MOBA 竞技",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "STICK",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_UP",
+        "KEY_RIGHT",
+        "KEY_DOWN",
+        "KEY_LEFT"
+      ],
+      "scale": 1.0,
+      "x": 0.11,
+      "y": 0.76,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_LEFT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.87,
+      "y": 0.62,
+      "toggleSwitch": false,
+      "text": "攻击·左键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_RIGHT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.96,
+      "y": 0.62,
+      "toggleSwitch": false,
+      "text": "交互·右键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_Q",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.88,
+      "x": 0.86,
+      "y": 0.8,
+      "toggleSwitch": false,
+      "text": "技能1·Q",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_W",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.88,
+      "x": 0.95,
+      "y": 0.8,
+      "toggleSwitch": false,
+      "text": "技能2·W",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_E",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.82,
+      "x": 0.86,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "技能3·E",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_R",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.88,
+      "x": 0.78,
+      "y": 0.76,
+      "toggleSwitch": false,
+      "text": "大招·R",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_D",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.82,
+      "x": 0.76,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "闪现·D",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_F",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.82,
+      "x": 0.78,
+      "y": 0.64,
+      "toggleSwitch": false,
+      "text": "治疗·F",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_B",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "回城·B",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_P",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.16,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "商店·P",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_TAB",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.25,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "计分·Tab",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SPACE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.43,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "镜头·空格",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ESC",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.56,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "菜单·Esc",
+      "iconId": 0
+    }
+  ]
+}

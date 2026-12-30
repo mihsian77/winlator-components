@@ -1,0 +1,119 @@
+{
+  "id": "6c0145644d0e469c40cabc8734b832c833c29273",
+  "name": "[游戏] 传说之下",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "D_PAD",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_UP",
+        "KEY_RIGHT",
+        "KEY_DOWN",
+        "KEY_LEFT"
+      ],
+      "scale": 1.0,
+      "x": 0.13,
+      "y": 0.72,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_Z",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.88,
+      "y": 0.86,
+      "toggleSwitch": false,
+      "text": "确认·Z",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_X",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.96,
+      "y": 0.86,
+      "toggleSwitch": false,
+      "text": "取消·X",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_C",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.88,
+      "y": 0.7,
+      "toggleSwitch": false,
+      "text": "菜单·C",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_ENTER",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.96,
+      "y": 0.7,
+      "toggleSwitch": false,
+      "text": "交互·回车",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "KEY_F4",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.16,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "全屏·F4",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ESC",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.56,
+      "y": 0.92,
+      "toggleSwitch": false,
+      "text": "退出·Esc",
+      "iconId": 0
+    }
+  ]
+}

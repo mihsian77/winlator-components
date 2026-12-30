@@ -216,18 +216,18 @@ class InputControlsPackTest(unittest.TestCase):
         self.assertEqual(warnings, [])
         with open(os.path.join(root, "input_controls", "manifest.json"), encoding="utf-8") as f:
             manifest = json.load(f)
-        self.assertEqual(manifest["schemaVersion"], 1)
+        self.assertEqual(manifest["schemaVersion"], 2)
         items = manifest["items"]
-        self.assertEqual(len(items), 21)
+        self.assertEqual(len(items), 55)
         names = [it["name"] for it in items]
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual({it["category"] for it in items}, {"universal", "scenario", "game"})
-        for it in items:
-            self.assertTrue(it["aliases"])
-            self.assertEqual(it["compat"], ["winrunner", "moonlator"])
-            self.assertEqual(it["recommendedAspectRatios"], ["16:9", "20:9"])
+        files = [it["exportFile"] for it in items]
+        self.assertEqual(len(files), len(set(files)))
+        self.assertTrue(all(fn.endswith(".icp") for fn in files))
+        self.assertTrue(all(it["elements"] > 0 for it in items))
 
-    def test_manifest_hash_and_name_collision_are_rejected(self):
+    def test_manifest_duplicate_name_and_missing_index_rejected(self):
         src = os.path.join(os.path.dirname(__file__), "..", "input_controls")
         with tempfile.TemporaryDirectory() as d:
             dst = os.path.join(d, "input_controls")
@@ -235,18 +235,17 @@ class InputControlsPackTest(unittest.TestCase):
             mpath = os.path.join(dst, "manifest.json")
             with open(mpath, encoding="utf-8") as f:
                 manifest = json.load(f)
-            manifest["items"][0]["sha256"] = "0" * 64
-            with open(mpath, "w", encoding="utf-8") as f:
-                json.dump(manifest, f, ensure_ascii=False)
-            errors, _ = check_input_controls.check_manifest(d)
-            self.assertTrue(any("sha256 与文件不一致" in e for e in errors))
-            # restore hash, then force duplicate name
-            manifest["items"][0]["sha256"] = manifest["items"][1]["sha256"]
             manifest["items"][0]["name"] = manifest["items"][1]["name"]
             with open(mpath, "w", encoding="utf-8") as f:
                 json.dump(manifest, f, ensure_ascii=False)
             errors, _ = check_input_controls.check_manifest(d)
             self.assertTrue(any("重复" in e for e in errors))
+            manifest["items"][0]["name"] = "[通用] 不存在于索引的配置"
+            manifest["items"][0]["exportFile"] = "UNLISTED.icp"
+            with open(mpath, "w", encoding="utf-8") as f:
+                json.dump(manifest, f, ensure_ascii=False)
+            errors, _ = check_input_controls.check_manifest(d)
+            self.assertTrue(any("未列入 index.txt" in e for e in errors))
 
 
 if __name__ == "__main__":

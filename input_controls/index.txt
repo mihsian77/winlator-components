@@ -1,76 +1,55 @@
-Alien Versus Predator.icp
-Alpha Protocol.icp
-Bioshock.icp
-Call of Juarez Gunslinger.icp
-Cyber Shadow.icp
-Dark Souls 2.icp
-Deus Ex Human Revolution.icp
-Divinity 2 DC.icp
-Drakensang.icp
-Driver Parallel Lines.icp
-Fallout 3.icp
-Far Cry 4.icp
-Final Fantasy 8.icp
-Final Fantasy Type-0.icp
-FlatOut 2.icp
-Front Mission Evolved.icp
-Gravity Circuit.icp
-GTA 5.icp
-Hitman 2.icp
-IGI 2.icp
-Infernal.icp
-La Mulana.icp
-Marvel Ultimate Alliance.icp
-Mass Effect 2.icp
-Metro 2033.icp
-Oblivion.icp
-Prey.icp
-Psychonauts.icp
-Quake 4.icp
-RAGE.icp
-Rayman 3.icp
-Risen 2.icp
-Second Sight.icp
-Shovel Knight.icp
-Singularity.icp
-Skyrim.icp
-Sonic Generations.icp
-Sonic Mania.icp
-Spiderman Shattered Dimensions.icp
-Stalker CS.icp
-Star Wars Jedi Knight 2.icp
-SteamWorld Dig 2.icp
-Sunset Overdrive.icp
-The Alliance Alive.icp
-The Forest.icp
-The Saboteur.icp
-Turok 2.icp
-Turok Evolution.icp
-Ultima Underworld.icp
-Unepic.icp
-Wolfenstein.icp
-Xanadu Next.icp
-Ys Origin.icp
-五气魔兽争霸3.icp
-三国群英传7.icp
-U01_Xbox_Gamepad.icp
-U02_Touchpad_Mouse.icp
-U03_Keyboard_Mouse.icp
-S01_FPS.icp
-S02_RTS.icp
-S03_MOBA.icp
-S04_ARPG.icp
-S05_Racing.icp
-S06_Fighting.icp
-S07_Platformer.icp
-S08_PointClick.icp
-G01_GTA_V.icp
-G02_GTA_SA.icp
-G03_Skyrim.icp
-G04_Fallout_NV.icp
-G05_Far_Cry_3.icp
-G06_Dark_Souls.icp
-G07_NFS_MW_2005.icp
-G08_AC_IV.icp
-G09_RE5.icp
-G10_MUGEN.icp
+U01_standard-gamepad.icp
+U02_retro-handheld.icp
+U03_desktop-touchpad.icp
+U04_keymouse.icp
+U05_full_keyboard.icp
+S01_fps-mouse.icp
+S02_fps-gamepad.icp
+S03_open-world.icp
+S04_rts.icp
+S05_moba.icp
+S06_arpg-action.icp
+S07_crpg_tactics.icp
+S08_racing.icp
+S09_fighting.icp
+S10_platformer.icp
+S11_survival-sandbox.icp
+S12_sim_building.icp
+S13_mmo.icp
+S14_card_roguelike.icp
+S15_point_click_vn.icp
+S16_sports.icp
+S17_desktop-office.icp
+G01_gta-v.icp
+G02_gta-sa.icp
+G03_skyrim.icp
+G04_fallout-3-nv.icp
+G05_oblivion.icp
+G06_mass-effect-2.icp
+G07_dark-souls.icp
+G08_ac-iv-black-flag.icp
+G09_far-cry-3-4.icp
+G10_cod-mw2.icp
+G11_halo-1-2.icp
+G12_half-life-2.icp
+G13_metro-2033.icp
+G14_stalker-trilogy.icp
+G15_nfs-mw.icp
+G16_flatout-2.icp
+G17_warcraft-3.icp
+G18_starcraft.icp
+G19_sango-7.icp
+G20_baldurs-gate-3.icp
+G21_dragon-age.icp
+G22_mount-and-blade-warband.icp
+G23_resident-evil-5-6.icp
+G24_the-forest.icp
+G25_project-zomboid.icp
+G26_hades.icp
+G27_usf4.icp
+G28_sonic-mania.icp
+G29_shovel-knight.icp
+G30_cuphead.icp
+G31_undertale.icp
+G32_pes.icp
+G33_buckshot-roulette.icp

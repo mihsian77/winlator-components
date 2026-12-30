@@ -1,0 +1,151 @@
+{
+  "id": "af05b46655f540ef5c004f46185228e84832836c",
+  "name": "[场景] 卡牌与肉鸽",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "TRACKPAD",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_MOVE_UP",
+        "MOUSE_MOVE_RIGHT",
+        "MOUSE_MOVE_DOWN",
+        "MOUSE_MOVE_LEFT"
+      ],
+      "scale": 1.6,
+      "x": 0.3,
+      "y": 0.55,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_LEFT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 1.05,
+      "x": 0.82,
+      "y": 0.72,
+      "toggleSwitch": false,
+      "text": "出牌·左键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_RIGHT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.93,
+      "y": 0.62,
+      "toggleSwitch": false,
+      "text": "取消·右键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SPACE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.9,
+      "x": 0.86,
+      "y": 0.9,
+      "toggleSwitch": false,
+      "text": "结束·空格",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ENTER",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.75,
+      "y": 0.9,
+      "toggleSwitch": false,
+      "text": "确认·回车",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_TAB",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "牌组·Tab",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_M",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.16,
+      "y": 0.36,
+      "toggleSwitch": false,
+      "text": "地图·M",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ESC",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.07,
+      "y": 0.24,
+      "toggleSwitch": false,
+      "text": "菜单·Esc",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_E",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.16,
+      "y": 0.24,
+      "toggleSwitch": false,
+      "text": "抽牌·E",
+      "iconId": 0
+    }
+  ]
+}

@@ -1,929 +1,1058 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "pack": "pulse-input-pack",
-  "version": "1.0.0",
+  "name": "通用中文按键模板库",
+  "version": "2.2.0",
   "updated": "2026-12-29",
-  "description": "WinRunner（官方线）与 moonlator（Bionic 线）共用的通用、场景和游戏专用按键配置包",
-  "license": "MIT (original layouts); third-party game bindings are functional references credited in notes",
+  "language": "zh-CN",
+  "license": "MIT",
+  "description": "以通用分类、游戏场景、游戏专用三类组织的语义化中文按键模板。模板不绑定具体应用，通过 adapters 能力档与 tools/adapt.py 生成目标分支可导入的 .icp 文件；默认按按键用途自动分流标签（键位/动作·键位/纯中文），可选中文或原键位模式，跨分支图标通过 iconMap 映射。",
+  "license_file": "LICENSE",
+  "readme": "README.md",
+  "credits": "CREDITS.md",
   "categories": [
     {
       "id": "universal",
-      "title": "通用按键"
+      "title": "通用分类",
+      "description": "不绑定具体游戏的输入形态骨架：手柄、掌机、键鼠、桌面对触控、全键盘。任选一套起手，再套场景或游戏。"
     },
     {
       "id": "scenario",
-      "title": "按键场景"
+      "title": "游戏场景",
+      "description": "按玩法和操作模式拆分：FPS、开放世界、RTS、MOBA、ARPG、CRPG、赛车、格斗、平台跳跃、生存、模拟经营、MMO、卡牌肉鸽、点击冒险、体育、桌面办公。未知游戏按玩法落到场景模板。"
     },
     {
       "id": "game",
-      "title": "游戏专用"
+      "title": "游戏专用",
+      "description": "知名游戏实测/社区键位融合结果，继承对应场景模板并覆盖键位与中文标签；特殊混合玩法通过子标签与继承覆盖。"
     }
   ],
-  "compat": [
-    "winrunner",
-    "moonlator"
+  "templateIndex": "templates/index.json",
+  "defaultLabelMode": "auto",
+  "labelModes": [
+    "auto",
+    "chinese",
+    "key"
   ],
+  "schema": {
+    "template": "schema/template.schema.json",
+    "adapter": "schema/adapter.schema.json"
+  },
+  "adapters": [
+    "adapters/standard.json",
+    "adapters/extended.json",
+    "adapters/radial_midi.json",
+    "adapters/combo40_custom.json",
+    "adapters/banner40_expandable.json",
+    "adapters/winlite43_dynamic.json",
+    "adapters/prism_dynamic.json",
+    "adapters/hostei18_custom.json",
+    "adapters/hostei18_custom_b64.json"
+  ],
+  "tools": [
+    "tools/adapt.py",
+    "tools/validate.py"
+  ],
+  "exportStandard": "export/standard/manifest.json",
+  "exportExtended": "export/extended/manifest.json",
   "items": [
     {
-      "id": 101,
-      "file": "U01_Xbox_Gamepad.icp",
-      "name": "[通用] Xbox 手柄布局",
+      "id": "universal.standard_gamepad",
+      "code": "U01",
+      "name": "[通用] 标准手柄",
       "category": "universal",
-      "tags": [
+      "subTags": [
         "gamepad",
-        "universal",
-        "template"
+        "xbox",
+        "dual-stick",
+        "brand-agnostic"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 15,
-      "size": 2714,
-      "sha256": "2080346c5e457bff6178576473119aede1997bec390d9a1caef59e946d817ad6",
-      "notes": "手柄布局模板；D-pad/双摇杆/ABXY/肩键/Start/Select/L3/R3，全键位有文字标签。",
-      "references": [
-        "官方 Virtual Gamepad (Winlator 11.3 / BionicHub 4)"
-      ],
-      "game": null,
-      "aliases": [
-        "Xbox",
-        "Gamepad",
-        "手柄",
-        "Virtual Gamepad"
-      ],
-      "knownIssues": [
-        "未真机验证；作为通用模板使用"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "双摇杆 + 方向键 + 四个面键 + 四个肩扳键 + 选择/开始/左右摇杆按下。中文动作标签，任意手柄游戏先用这套，再按游戏改键。",
+      "file": "universal/U01_standard-gamepad.json",
+      "exportFile": "U01_standard-gamepad.icp",
+      "inherits": null,
+      "elements": 15
     },
     {
-      "id": 102,
-      "file": "U02_Touchpad_Mouse.icp",
-      "name": "[通用] 鼠标触控板",
+      "id": "universal.retro_handheld",
+      "code": "U02",
+      "name": "[通用] 经典掌机",
       "category": "universal",
-      "tags": [
+      "subTags": [
+        "gamepad",
+        "retro",
+        "dpad",
+        "emulator"
+      ],
+      "summary": "方向键 + 四个面键 + 肩键 + 选择/开始，适合街机、GBA/NDS 模拟器、清版动作和不需要双摇杆的老游戏。",
+      "file": "universal/U02_retro-handheld.json",
+      "exportFile": "U02_retro-handheld.icp",
+      "inherits": null,
+      "elements": 11
+    },
+    {
+      "id": "universal.desktop_touchpad",
+      "code": "U03",
+      "name": "[通用] 桌面触控板",
+      "category": "universal",
+      "subTags": [
         "mouse",
         "touchpad",
-        "universal",
+        "desktop",
         "point-click"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 11,
-      "size": 1892,
-      "sha256": "5d544fa87e285aa7df10eb776d00d2a3c8e8d783f45fbbbbd458bd4b8f123700",
-      "notes": "触控板光标 + 左右键/滚轮 + 常用导航键，适合启动器、视觉小说、点击游戏和需要鼠标但不便用原生触控板的场景。",
-      "references": [
-        "官方配置 + winebox64 Keyboard QWERTY 思路"
-      ],
-      "game": null,
-      "aliases": [
-        "Mouse",
-        "Touchpad",
-        "触控板",
-        "鼠标"
-      ],
-      "knownIssues": [
-        "未真机验证；作为通用模板使用"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "左侧触控板移光标，右侧点击/右键/滚轮/中键，底部导航键。适合启动器、网页、桌面程序、视觉小说和点击游戏。",
+      "file": "universal/U03_desktop-touchpad.json",
+      "exportFile": "U03_desktop-touchpad.icp",
+      "inherits": null,
+      "elements": 12
     },
     {
-      "id": 103,
-      "file": "U03_Keyboard_Mouse.icp",
-      "name": "[通用] 键盘鼠标混合",
+      "id": "universal.keymouse",
+      "code": "U04",
+      "name": "[通用] 标准键鼠",
       "category": "universal",
-      "tags": [
+      "subTags": [
         "keyboard",
         "mouse",
-        "universal",
-        "look"
+        "wasd",
+        "fps",
+        "hybrid"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 13,
-      "size": 2137,
-      "sha256": "6d0aef7e54aa63354be6aefc018e2fa9c2c787c254eb8ddcc47c44ed60eb2cf5",
-      "notes": "WASD + 右侧滑动视角区 + 鼠标/常用动作键；没有游戏专用键位时的通用起点。",
-      "references": [
-        "官方 FPS (Winlator 11.3) 的 mouseMoveMode 用法"
-      ],
-      "game": null,
-      "aliases": [
-        "Keyboard Mouse",
-        "WASD",
-        "键盘鼠标"
-      ],
-      "knownIssues": [
-        "未真机验证；作为通用模板使用"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "WASD 移动 + 右侧滑动视角区 + 左键/右键 + 常用动作键。没有专用配置时先导入这套，再按游戏改键。",
+      "file": "universal/U04_keymouse.json",
+      "exportFile": "U04_keymouse.icp",
+      "inherits": null,
+      "elements": 13
     },
     {
-      "id": 111,
-      "file": "S01_FPS.icp",
-      "name": "[场景] FPS 射击",
+      "id": "universal.full_keyboard",
+      "code": "U05",
+      "name": "[通用] 全键盘 QWERTY",
+      "category": "universal",
+      "subTags": [
+        "keyboard",
+        "qwerty",
+        "text-input",
+        "desktop"
+      ],
+      "summary": "把完整 QWERTY 键盘搬上屏幕：数字行、三行字母、上档/控制/换挡/空格/退格/回车、Tab/退出与方向键。适合文字输入、老游戏控制台和需要键盘的桌面程序。",
+      "file": "universal/U05_full_keyboard.json",
+      "exportFile": "U05_full_keyboard.icp",
+      "inherits": null,
+      "elements": 45
+    },
+    {
+      "id": "scenario.fps_mouse",
+      "code": "S01",
+      "name": "[场景] FPS 射击（键鼠）",
       "category": "scenario",
-      "tags": [
-        "scenario",
+      "subTags": [
         "fps",
         "shooter",
-        "look"
+        "mouse-look",
+        "keyboard-mouse"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 13,
-      "size": 2133,
-      "sha256": "0c80136102e3749438abe3975c13c3986f1406bcb980b6f6caa36bc04bb6fac7",
-      "notes": "第一人称射击场景：WASD、纯视角滑动区、开火/瞄准、换弹/交互/跳跃/奔跑/下蹲、武器 1/2。",
-      "references": [
-        "官方 FPS (Winlator 11.3) 键位思路",
-        "Bannerlator Discord GTA V / MW2 键位"
-      ],
-      "game": null,
-      "aliases": [
-        "FPS",
-        "第一人称射击",
-        "Shooter"
-      ],
-      "knownIssues": [
-        "未真机验证；不同游戏默认键位不同，导入后可编辑"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "第一人称射击键鼠布局：WASD 移动、滑动视角、开火/瞄准、换弹/换枪/交互、跳/跑/蹲、背包/菜单、地图与技能键；增强档可把数字键和 F/G/C/T 合成范围按钮与轮盘。",
+      "file": "scenario/S01_fps-mouse.json",
+      "exportFile": "S01_fps-mouse.icp",
+      "inherits": null,
+      "elements": 15
     },
     {
-      "id": 112,
-      "file": "S02_RTS.icp",
+      "id": "scenario.fps_gamepad",
+      "code": "S02",
+      "name": "[场景] FPS 射击（手柄）",
+      "category": "scenario",
+      "subTags": [
+        "fps",
+        "shooter",
+        "gamepad",
+        "dual-stick"
+      ],
+      "summary": "手柄向第一人称射击布局：左摇杆移动、右摇杆视角、左扳瞄准/右扳开火、肩键技能/换弹、面键交互/跳/蹲/换枪，带方向键与选择/开始。",
+      "file": "scenario/S02_fps-gamepad.json",
+      "exportFile": "S02_fps-gamepad.icp",
+      "inherits": null,
+      "elements": 13
+    },
+    {
+      "id": "scenario.open_world",
+      "code": "S03",
+      "name": "[场景] 开放世界动作",
+      "category": "scenario",
+      "subTags": [
+        "open-world",
+        "action",
+        "hybrid",
+        "shooter",
+        "driving",
+        "rpg"
+      ],
+      "summary": "开放世界混合玩法：步行射击、驾驶和探索共用一套键位；WASD+视角，开火/瞄准/换弹/交互，跳/跑/蹲，背包/菜单/地图，手机/换枪/喇叭/后视/技能槽可逐项改键。",
+      "file": "scenario/S03_open-world.json",
+      "exportFile": "S03_open-world.icp",
+      "inherits": null,
+      "elements": 17
+    },
+    {
+      "id": "scenario.rts",
+      "code": "S04",
       "name": "[场景] RTS 即时战略",
       "category": "scenario",
-      "tags": [
-        "scenario",
+      "subTags": [
         "rts",
         "strategy",
+        "dense-buttons",
         "mouse"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 15,
-      "size": 2463,
-      "sha256": "5368f53cb963762bd2ec9737b5ba39e2efd5afa1c5db19d5b657e0e6f7370928",
-      "notes": "即时战略：左侧大触控板控光标、左右键、方向键平移、QWERT 热键、123 编队、空格/回车/ESC。",
-      "references": [
-        "官方 RTS (controls-1) 思路",
-        "Bannerlator GTA V D-pad/键位分组参考"
-      ],
-      "game": null,
-      "aliases": [
-        "RTS",
-        "即时战略",
-        "Real-time strategy"
-      ],
-      "knownIssues": [
-        "未真机验证；不同游戏默认键位不同，导入后可编辑"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "即时战略布局：方向键移镜头、左右键/滚轮、Ctrl/Shift/Alt 修饰键、F1-F4、两组 1-9 编队与建造/攻击/停止/技能命令键，适合魔兽争霸、星际争霸、三国群英传等。",
+      "file": "scenario/S04_rts.json",
+      "exportFile": "S04_rts.icp",
+      "inherits": null,
+      "elements": 26
     },
     {
-      "id": 113,
-      "file": "S03_MOBA.icp",
+      "id": "scenario.moba",
+      "code": "S05",
       "name": "[场景] MOBA 竞技",
       "category": "scenario",
-      "tags": [
-        "scenario",
+      "subTags": [
         "moba",
-        "mouse"
+        "arena",
+        "multiplayer",
+        "keys"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 17,
-      "size": 2753,
-      "sha256": "b2dac55eefeeadf408c2f682e2b7ed0130b5eb55b4a9594981f2d62a9f69ef9b",
-      "notes": "MOBA：QWER + D/F + 物品 1-4，右侧触控板移动光标，右键移动/左键攻击，B 回城，空格居中镜头。",
-      "references": [
-        "Bannerlator LoL/Dota 类键位常识（键位因游戏而异，可编辑）"
-      ],
-      "game": null,
-      "aliases": [
-        "MOBA",
-        "多人在线战术竞技"
-      ],
-      "knownIssues": [
-        "未真机验证；不同游戏默认键位不同，导入后可编辑"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "MOBA 布局：左摇杆方向键移动，Q/W/E/R 四个技能 + D/F 召唤师技能，攻击/交互，回城/商店/计分/镜头/菜单。",
+      "file": "scenario/S05_moba.json",
+      "exportFile": "S05_moba.icp",
+      "inherits": null,
+      "elements": 14
     },
     {
-      "id": 114,
-      "file": "S04_ARPG.icp",
-      "name": "[场景] ARPG 动作角色扮演",
+      "id": "scenario.arpg_action",
+      "code": "S06",
+      "name": "[场景] 动作角色扮演",
       "category": "scenario",
-      "tags": [
-        "scenario",
+      "subTags": [
         "arpg",
-        "mmo",
-        "look"
+        "action-rpg",
+        "souls-like",
+        "mouse-look",
+        "hack-and-slash"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 13,
-      "size": 2139,
-      "sha256": "e5aca34230e44f2bfcef47be73205b515665cca1816a623c2d6d3082824c83ed",
-      "notes": "动作角色扮演：WASD + 滑动视角、左键攻击/右键技能、QER 技能、1/2 药水、F 交互、背包/菜单。",
-      "references": [
-        "官方 ARPG 类配置布局思路"
-      ],
-      "game": null,
-      "aliases": [
-        "ARPG",
-        "动作角色扮演",
-        "Action RPG"
-      ],
-      "knownIssues": [
-        "未真机验证；不同游戏默认键位不同，导入后可编辑"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "动作角色扮演：WASD+视角，左键轻击/右键重击、格挡/翻滚、喝药/技能/锁定/交互、背包/菜单/地图，适合魂系、暗黑类动作与奇幻 ARPG。",
+      "file": "scenario/S06_arpg-action.json",
+      "exportFile": "S06_arpg-action.icp",
+      "inherits": null,
+      "elements": 13
     },
     {
-      "id": 115,
-      "file": "S05_Racing.icp",
-      "name": "[场景] 竞速赛车",
+      "id": "scenario.crpg_tactics",
+      "code": "S07",
+      "name": "[场景] CRPG 与回合战术",
       "category": "scenario",
-      "tags": [
-        "scenario",
+      "subTags": [
+        "crpg",
+        "turn-based",
+        "tactics",
+        "point-click",
+        "party"
+      ],
+      "summary": "点击移动 + 技能栏的 CRPG/战术布局：触控板光标，左右键确认/取消，1-6 技能，暂停/回合/切人/潜行/群体/互动，Ctrl/Shift/Alt 修饰键。",
+      "file": "scenario/S07_crpg_tactics.json",
+      "exportFile": "S07_crpg_tactics.icp",
+      "inherits": null,
+      "elements": 21
+    },
+    {
+      "id": "scenario.racing",
+      "code": "S08",
+      "name": "[场景] 赛车竞速",
+      "category": "scenario",
+      "subTags": [
         "racing",
-        "driving"
+        "driving",
+        "arcade-racing",
+        "sim-racing"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 14,
-      "size": 2243,
-      "sha256": "9da377a87b654ea28717f438b66a753533e2ce894e3ebb623f45a7e45ba84d25",
-      "notes": "竞速：左右转向、油门/刹车、手刹、氮气、重置、视角/后视、菜单。箭头按钮用 1-5 号通用图标。",
-      "references": [
-        "Bannerlator Discord NFS MW 键位",
-        "winebox64 NFS MW 2012 布局参考"
-      ],
-      "game": null,
-      "aliases": [
-        "Racing",
-        "Driving",
-        "赛车",
-        "驾驶"
-      ],
-      "knownIssues": [
-        "未真机验证；不同游戏默认键位不同，导入后可编辑"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "赛车布局：左转/右转大按键，油门/刹车，手刹/氮气/漂移，重置/视角/喇叭，菜单/确认。",
+      "file": "scenario/S08_racing.json",
+      "exportFile": "S08_racing.icp",
+      "inherits": null,
+      "elements": 12
     },
     {
-      "id": 116,
-      "file": "S06_Fighting.icp",
-      "name": "[场景] 格斗街机",
+      "id": "scenario.fighting",
+      "code": "S09",
+      "name": "[场景] 格斗与清版街机",
       "category": "scenario",
-      "tags": [
-        "scenario",
+      "subTags": [
         "fighting",
-        "arcade"
+        "arcade",
+        "beat-em-up",
+        "six-button"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 10,
-      "size": 1591,
-      "sha256": "796a758821b75db0c27c0075ecb8569aae087676cfef8665f7bc465729b07ffe",
-      "notes": "格斗/街机：WASD 方向 + JKL/UIO 六键（对应 MUGEN 默认 LP/MP/HP/LK/MK/HK），Enter 开始，P 暂停，Esc 退出。",
-      "references": [
-        "MUGEN 默认键位",
-        "Bannerlator OPENBOR 键位布局思路"
-      ],
-      "game": null,
-      "aliases": [
-        "Fighting",
-        "Arcade",
-        "格斗",
-        "街机"
-      ],
-      "knownIssues": [
-        "未真机验证；不同游戏默认键位不同，导入后可编辑"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "格斗/清版：方向键 + 轻中重拳脚六键 + 开始/菜单，适合街霸、拳皇、MUGEN、怒之铁拳 OPENBOR 等。",
+      "file": "scenario/S09_fighting.json",
+      "exportFile": "S09_fighting.icp",
+      "inherits": null,
+      "elements": 9
     },
     {
-      "id": 117,
-      "file": "S07_Platformer.icp",
-      "name": "[场景] 平台动作",
+      "id": "scenario.platformer",
+      "code": "S10",
+      "name": "[场景] 平台跳跃与横版动作",
       "category": "scenario",
-      "tags": [
-        "scenario",
+      "subTags": [
         "platformer",
-        "retro"
+        "metroidvania",
+        "side-scroller",
+        "2d"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 8,
-      "size": 1320,
-      "sha256": "a34d51af72195dba4874acd1c95b325bccd99d0887fd90b28f906b796bfd7556",
-      "notes": "平台跳跃：方向键 + 跳跃/动作/切换/奔跑，Enter/P/Esc 菜单；也适合 2D 独立游戏。",
-      "references": [
-        "官方平台类配置布局思路"
-      ],
-      "game": null,
-      "aliases": [
-        "Platformer",
-        "Retro",
-        "平台跳跃",
-        "2D"
-      ],
-      "knownIssues": [
-        "未真机验证；不同游戏默认键位不同，导入后可编辑"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "横版/平台跳跃：方向键移动，跳/攻击/冲刺/技能四键，开始/菜单/地图与交互键。",
+      "file": "scenario/S10_platformer.json",
+      "exportFile": "S10_platformer.icp",
+      "inherits": null,
+      "elements": 9
     },
     {
-      "id": 118,
-      "file": "S08_PointClick.icp",
-      "name": "[场景] 点击冒险/视觉小说",
+      "id": "scenario.survival_sandbox",
+      "code": "S11",
+      "name": "[场景] 沙盒生存",
       "category": "scenario",
-      "tags": [
-        "scenario",
-        "pointclick",
+      "subTags": [
+        "sandbox",
+        "survival",
+        "crafting",
+        "open-world",
+        "mouse-look"
+      ],
+      "summary": "沙盒生存：WASD+视角，左键攻击/右键互动，跳/交互，奔跑/蹲/制作/背包/菜单，地图/手电，1-4 快捷栏。",
+      "file": "scenario/S11_survival-sandbox.json",
+      "exportFile": "S11_survival-sandbox.icp",
+      "inherits": null,
+      "elements": 17
+    },
+    {
+      "id": "scenario.sim_building",
+      "code": "S12",
+      "name": "[场景] 模拟经营与建造",
+      "category": "scenario",
+      "subTags": [
+        "simulation",
+        "building",
+        "city-builder",
+        "management",
+        "point-click"
+      ],
+      "summary": "模拟经营/建造：触控板光标、选择/取消/平移、放大缩小、暂停/减速/快进、旋转/拆除/建造/菜单/确认。",
+      "file": "scenario/S12_sim_building.json",
+      "exportFile": "S12_sim_building.icp",
+      "inherits": null,
+      "elements": 14
+    },
+    {
+      "id": "scenario.mmo",
+      "code": "S13",
+      "name": "[场景] 大型网游",
+      "category": "scenario",
+      "subTags": [
+        "mmo",
+        "rpg",
+        "hotbar",
+        "skills",
+        "party"
+      ],
+      "summary": "大型网游：WASD+视角，左右键攻击/交互，Q/E/R/F/C/V 六个技能，红药/蓝药/净化三个药品键，目标/坐骑/背包/地图/菜单/跳。",
+      "file": "scenario/S13_mmo.json",
+      "exportFile": "S13_mmo.icp",
+      "inherits": null,
+      "elements": 19
+    },
+    {
+      "id": "scenario.card_roguelike",
+      "code": "S14",
+      "name": "[场景] 卡牌与肉鸽",
+      "category": "scenario",
+      "subTags": [
+        "card",
+        "roguelike",
+        "deckbuilder",
+        "point-click",
+        "turn-based"
+      ],
+      "summary": "卡牌/肉鸽：触控板光标，出牌/取消，结束回合/确认，牌组/地图/菜单/抽牌等辅助键。",
+      "file": "scenario/S14_card_roguelike.json",
+      "exportFile": "S14_card_roguelike.icp",
+      "inherits": null,
+      "elements": 9
+    },
+    {
+      "id": "scenario.point_click_vn",
+      "code": "S15",
+      "name": "[场景] 点击冒险与视觉小说",
+      "category": "scenario",
+      "subTags": [
+        "point-click",
         "visual-novel",
+        "adventure",
+        "story",
         "mouse"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 9,
-      "size": 1548,
-      "sha256": "446bd795ad44d36dd001aca70b2ca8700e0101cb47371472cf31ad0556628b7e",
-      "notes": "点击冒险/视觉小说：大触控板 + 点击/右键 + 跳过/下一句/自动/隐藏界面/菜单。",
-      "references": [
-        "winebox64 Keyboard QWERTY 与 Bannerlator 触控板思路"
-      ],
-      "game": null,
-      "aliases": [
-        "Point & Click",
-        "Visual Novel",
-        "点击冒险",
-        "视觉小说"
-      ],
-      "knownIssues": [
-        "未真机验证；不同游戏默认键位不同，导入后可编辑"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "点击冒险/视觉小说：触控板光标，左键点击/右键交互，跳过/自动/存档/读档/隐藏/回看/菜单。",
+      "file": "scenario/S15_point_click_vn.json",
+      "exportFile": "S15_point_click_vn.icp",
+      "inherits": null,
+      "elements": 10
     },
     {
-      "id": 121,
-      "file": "G01_GTA_V.icp",
+      "id": "scenario.sports",
+      "code": "S16",
+      "name": "[场景] 体育竞技",
+      "category": "scenario",
+      "subTags": [
+        "sports",
+        "football",
+        "basketball",
+        "gamepad",
+        "simulation"
+      ],
+      "summary": "体育竞技手柄布局：左摇杆移动，四个面键传球/射门/冲刺/直塞，肩键切换/护球，扳机变向/加速，选择/开始。",
+      "file": "scenario/S16_sports.json",
+      "exportFile": "S16_sports.icp",
+      "inherits": null,
+      "elements": 11
+    },
+    {
+      "id": "scenario.desktop_office",
+      "code": "S17",
+      "name": "[场景] 桌面办公与浏览器",
+      "category": "scenario",
+      "subTags": [
+        "desktop",
+        "office",
+        "browser",
+        "productivity",
+        "non-game"
+      ],
+      "summary": "非游戏桌面场景：触控板光标，左键/右键菜单/中键，滚上/滚下，退格/切换/回车/空格/退出，控制/上档/换挡修饰键。",
+      "file": "scenario/S17_desktop-office.json",
+      "exportFile": "S17_desktop-office.icp",
+      "inherits": null,
+      "elements": 14
+    },
+    {
+      "id": "game.gta_v",
+      "code": "G01",
       "name": "[游戏] GTA 5",
       "category": "game",
-      "tags": [
-        "game",
-        "gta5",
+      "subTags": [
+        "open-world",
         "rockstar",
-        "look"
+        "shooter",
+        "driving",
+        "heist"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 13,
-      "size": 2134,
-      "sha256": "3a26592ecec978c41ec5ab9470f9f5b66c16e534cce62aa814b7cdb345cb74ce",
-      "notes": "GTA 5 PC 键位：WASD+视角区、LMB/RMB、Space/F/Shift/Q/R/V/C/Tab/Esc，键位参考社区 GTA V 布局。",
-      "references": [
-        "Bannerlator Discord GTA V (Sr.Ed_137)"
-      ],
-      "game": "Grand Theft Auto V",
-      "aliases": [
-        "GTA V",
-        "GTA5",
-        "Grand Theft Auto 5",
-        "GTA 5"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "GTA 5 中文融合版：步行射击和驾驶共用一套键位，保留官方鼠标/键盘键位，补上 Banner 的手机/武器轮/角色切换和 Xnick 的能力键。",
+      "file": "game/G01_gta-v.json",
+      "exportFile": "G01_gta-v.icp",
+      "inherits": "scenario.open_world",
+      "elements": 18
     },
     {
-      "id": 122,
-      "file": "G02_GTA_SA.icp",
+      "id": "game.gta_sa",
+      "code": "G02",
       "name": "[游戏] GTA 圣安地列斯",
       "category": "game",
-      "tags": [
-        "game",
-        "gtasa",
+      "subTags": [
+        "open-world",
         "rockstar",
-        "look"
+        "shooter",
+        "driving",
+        "classic"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 14,
-      "size": 2311,
-      "sha256": "8ecb65428d4fc574355c3f3b1bd7372c54ff9456ae3f9b57112f965dbd7169a8",
-      "notes": "GTA San Andreas PC 键位：WASD+视角区、LMB/RMB、Space/Shift/F/Q/E/Tab/Del/Enter/C/Esc；参考社区配置保留常用快捷入口。",
-      "references": [
-        "winebox64 GTA SA",
-        "Bannerlator GTA V 键位结构"
-      ],
-      "game": "Grand Theft Auto: San Andreas",
-      "aliases": [
-        "GTA SA",
-        "GTA San Andreas",
-        "圣安地列斯",
-        "GTASA"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "GTA 圣安地列斯中文融合版：官方键位骨架 + winebox64 的 Q/E 切枪、C 蹲、V 视角、H 喇叭、M 地图，键盘操作更接近原版。",
+      "file": "game/G02_gta-sa.json",
+      "exportFile": "G02_gta-sa.icp",
+      "inherits": "scenario.open_world",
+      "elements": 17
     },
     {
-      "id": 123,
-      "file": "G03_Skyrim.icp",
+      "id": "game.skyrim",
+      "code": "G03",
       "name": "[游戏] 上古卷轴 5 天际",
       "category": "game",
-      "tags": [
-        "game",
-        "skyrim",
+      "subTags": [
         "rpg",
-        "look"
+        "open-world",
+        "fantasy",
+        "mouse-look"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 16,
-      "size": 2617,
-      "sha256": "b0c869464b38dba373211f963a4975cf5b01caa7500b0dd38f53c830bd687428",
-      "notes": "Skyrim PC 键位：WASD+视角区、LMB/RMB、E/Space/Alt/Ctrl/Z/F/R/T/F5/F9/Tab/Esc；参考社区 Skyrim 配置。",
-      "references": [
-        "Bannerlator Discord Skyrim (Sr.Ed_137)"
-      ],
-      "game": "The Elder Scrolls V: Skyrim",
-      "aliases": [
-        "Skyrim",
-        "TESV",
-        "上古卷轴5",
-        "天际"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "上古卷轴 5 天际中文版：攻击/格挡 + 龙吼 Z + 交互 E + 等待 T + 快存 F5 / 快读 F9 + 收刀 R + 收藏 Q，融合官方、juris 与 Banner 的键位并改成中文标签。",
+      "file": "game/G03_skyrim.json",
+      "exportFile": "G03_skyrim.icp",
+      "inherits": "scenario.open_world",
+      "elements": 17
     },
     {
-      "id": 124,
-      "file": "G04_Fallout_NV.icp",
-      "name": "[游戏] 辐射 新维加斯",
+      "id": "game.fallout_3_nv",
+      "code": "G04",
+      "name": "[游戏] 辐射 3 / 新维加斯",
       "category": "game",
-      "tags": [
-        "game",
-        "fallout",
-        "falloutnv",
+      "subTags": [
         "rpg",
-        "look"
+        "open-world",
+        "post-apocalyptic",
+        "mouse-look"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 19,
-      "size": 3061,
-      "sha256": "d172584dd89341ed4f6746603d4e2da322b9cf810a446a4072f0128a825f9f10",
-      "notes": "Fallout: New Vegas PC 键位：WASD+视角区、LMB/RMB、E/Space/Ctrl/R/V/F/T/F5/F9、快捷栏 1/3/4/5/6；参考社区配置。",
-      "references": [
-        "Bannerlator Discord Fallout NV (Sr.Ed_137)"
-      ],
-      "game": "Fallout: New Vegas",
-      "aliases": [
-        "Fallout NV",
-        "FNV",
-        "新维加斯"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "辐射 3 / 新维加斯中文版：开火/瞄准、换弹 R、交互 E、哔哔 TAB、手电 F、等待 T、VATS V、潜行 Z、快存 F5 / 快读 F9。",
+      "file": "game/G04_fallout-3-nv.json",
+      "exportFile": "G04_fallout-3-nv.icp",
+      "inherits": "scenario.open_world",
+      "elements": 18
     },
     {
-      "id": 125,
-      "file": "G05_Far_Cry_3.icp",
-      "name": "[游戏] 孤岛惊魂 3",
+      "id": "game.oblivion",
+      "code": "G05",
+      "name": "[游戏] 上古卷轴 4 湮灭",
       "category": "game",
-      "tags": [
-        "game",
-        "farcry3",
-        "fps",
-        "look"
+      "subTags": [
+        "rpg",
+        "open-world",
+        "fantasy",
+        "classic"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 15,
-      "size": 2443,
-      "sha256": "3cf4a60094de5f037f612ecfb7dbd26a41387996ce79cbf3f3ace3338f231749",
-      "notes": "Far Cry 3 PC 键位：WASD+视角区、LMB/RMB、Space/Shift/C/E/Q/R/F/Z/1/M/Esc；参考社区 Far Cry 3 配置。",
-      "references": [
-        "Bannerlator Discord Far Cry 3 (Sr.Ed_137)"
-      ],
-      "game": "Far Cry 3",
-      "aliases": [
-        "FC3",
-        "孤岛惊魂3"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "上古卷轴 4 湮灭中文版：攻击/格挡、施法 C、交互 E、跳/跑/蹲、背包 TAB、状态/快捷/日志/地图等槽位；融合官方、juris 与 Xnick 的 XInput 配置。",
+      "file": "game/G05_oblivion.json",
+      "exportFile": "G05_oblivion.icp",
+      "inherits": "scenario.open_world",
+      "elements": 17
     },
     {
-      "id": 126,
-      "file": "G06_Dark_Souls.icp",
+      "id": "game.mass_effect_2",
+      "code": "G06",
+      "name": "[游戏] 质量效应 2",
+      "category": "game",
+      "subTags": [
+        "rpg",
+        "shooter",
+        "sci-fi",
+        "party"
+      ],
+      "summary": "质量效应 2 中文版：WASD+视角，开火/瞄准、换弹 R、交互 F、掩体 Space、奔跑 Shift、蹲 Ctrl、医疗 H、技能 Q/E、换枪 1、地图 M。",
+      "file": "game/G06_mass-effect-2.json",
+      "exportFile": "G06_mass-effect-2.icp",
+      "inherits": "scenario.open_world",
+      "elements": 15
+    },
+    {
+      "id": "game.dark_souls",
+      "code": "G07",
       "name": "[游戏] 黑暗之魂",
       "category": "game",
-      "tags": [
-        "game",
-        "darksouls",
-        "gamepad"
+      "subTags": [
+        "arpg",
+        "souls-like",
+        "gamepad",
+        "boss-fight"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 14,
-      "size": 2545,
-      "sha256": "dbcc588e11e7722061033db20f82d635476e66329323003a80a410a61718f264",
-      "notes": "黑暗之魂虚拟手柄：左摇杆+方向键+右摇杆触控区+ABXY+LB/LT/RB/RT+Start/Select/R3；DYNAMIC_STICK 改为通用 STICK/TRACKPAD。",
-      "references": [
-        "Bannerlator Discord Dark Souls (Sr.Ed_137)"
-      ],
-      "game": "Dark Souls",
-      "aliases": [
-        "Dark Souls: Prepare to Die Edition",
-        "Darksouls",
-        "黑暗之魂"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "黑暗之魂手柄中文版：左摇杆移动/右摇杆视角，X 互动、Y 双持、B 奔跑、A 翻滚，L1 格挡/L2 战技，R1 轻击/R2 重击，R3 锁定/L3 跳跃，选择姿势/开始菜单。",
+      "file": "game/G07_dark-souls.json",
+      "exportFile": "G07_dark-souls.icp",
+      "inherits": "universal.standard_gamepad",
+      "elements": 15
     },
     {
-      "id": 127,
-      "file": "G07_NFS_MW_2005.icp",
-      "name": "[游戏] 极品飞车 最高通缉 2005",
-      "category": "game",
-      "tags": [
-        "game",
-        "nfsmw",
-        "racing"
-      ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 16,
-      "size": 2576,
-      "sha256": "dfd551195340cb5e400f17195d57e890a553a9cdf2d21509b668e3c5a06d8cb1",
-      "notes": "NFS Most Wanted 2005 PC 键位：方向键转向/油门刹车、Space 手刹、Ctrl_R 氮气、Alt、R 重置、C/L 视角、M/T/Tab/Enter/Bksp/Esc；参考社区配置。",
-      "references": [
-        "Bannerlator Discord NFS MW (Sr.Ed_137)"
-      ],
-      "game": "Need for Speed: Most Wanted (2005)",
-      "aliases": [
-        "NFS Most Wanted 2005",
-        "NFSMW",
-        "NFS MW",
-        "极品飞车9"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
-    },
-    {
-      "id": 128,
-      "file": "G08_AC_IV.icp",
+      "id": "game.ac_iv_black_flag",
+      "code": "G08",
       "name": "[游戏] 刺客信条 4 黑旗",
       "category": "game",
-      "tags": [
-        "game",
-        "ac4",
-        "assassinscreed",
-        "look"
+      "subTags": [
+        "action-adventure",
+        "open-world",
+        "stealth",
+        "pirate"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 14,
-      "size": 2298,
-      "sha256": "843a6b1b3b1bb7b3574c69f38f4636866dbd06863355c42a2bcbc3313cc3de3b",
-      "notes": "AC IV: Black Flag PC 键位：WASD+视角区、LMB/RMB、Space/Alt/Ctrl/F/Q/R/V/Tab/Esc；LEFT 键用文字标签按钮。",
-      "references": [
-        "Bannerlator Discord AC IV (Sr.Ed_137)"
-      ],
-      "game": "Assassin's Creed IV: Black Flag",
-      "aliases": [
-        "AC IV",
-        "AC4",
-        "ACBF",
-        "刺客信条4",
-        "黑旗"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "刺客信条 4 黑旗中文版：攻击/格挡/瞄准、交互 E、跳/跑/蹲、鹰眼 V、武器 Q、技能 F、背包 TAB，融合官方开放世界骨架与 Banner AC IV、Xnick 配置。",
+      "file": "game/G08_ac-iv-black-flag.json",
+      "exportFile": "G08_ac-iv-black-flag.icp",
+      "inherits": "scenario.open_world",
+      "elements": 15
     },
     {
-      "id": 129,
-      "file": "G09_RE5.icp",
-      "name": "[游戏] 生化危机 5",
+      "id": "game.far_cry_3_4",
+      "code": "G09",
+      "name": "[游戏] 孤岛惊魂 3 / 4",
       "category": "game",
-      "tags": [
-        "game",
-        "re5",
-        "residentevil",
+      "subTags": [
+        "fps",
+        "open-world",
+        "shooter",
+        "stealth"
+      ],
+      "summary": "孤岛惊魂 3 / 4 中文版：开火/瞄准、换弹 R、交互 E、跳/跑、C 蹲、望远镜 T、换枪 1、投掷 Q、技能 F、治疗 Z、地图 M。",
+      "file": "game/G09_far-cry-3-4.json",
+      "exportFile": "G09_far-cry-3-4.icp",
+      "inherits": "scenario.open_world",
+      "elements": 17
+    },
+    {
+      "id": "game.cod_mw2",
+      "code": "G10",
+      "name": "[游戏] 使命召唤：现代战争 2",
+      "category": "game",
+      "subTags": [
+        "fps",
+        "shooter",
+        "military",
+        "multiplayer"
+      ],
+      "summary": "使命召唤：现代战争 2 中文版：开火/瞄准、换弹 R、F 交互、跳/跑/蹲、手雷 G、枪械 1、战术 Q、背包 TAB、菜单 ESC。",
+      "file": "game/G10_cod-mw2.json",
+      "exportFile": "G10_cod-mw2.icp",
+      "inherits": "scenario.fps_mouse",
+      "elements": 14
+    },
+    {
+      "id": "game.halo_1_2",
+      "code": "G11",
+      "name": "[游戏] 光环 1 / 2",
+      "category": "game",
+      "subTags": [
+        "fps",
+        "shooter",
+        "sci-fi",
+        "classic"
+      ],
+      "summary": "光环 1 / 2 中文版：开火 LMB、瞄准 MMB、换弹 R、交互 E、跳 Space、蹲 Ctrl、跑 Shift、手电 Q、近战 F、手雷 RMB、武器 TAB。",
+      "file": "game/G11_halo-1-2.json",
+      "exportFile": "G11_halo-1-2.icp",
+      "inherits": "scenario.fps_mouse",
+      "elements": 14
+    },
+    {
+      "id": "game.half_life_2",
+      "code": "G12",
+      "name": "[游戏] 半条命 2 / 黑山",
+      "category": "game",
+      "subTags": [
+        "fps",
+        "shooter",
+        "valve",
+        "classic",
+        "puzzle"
+      ],
+      "summary": "半条命 2 / 黑山中文版：开火/副攻、换弹 R、交互 E、跳/跑/蹲、手电 F、技能 Z、换枪 1、菜单 ESC。",
+      "file": "game/G12_half-life-2.json",
+      "exportFile": "G12_half-life-2.icp",
+      "inherits": "scenario.fps_mouse",
+      "elements": 14
+    },
+    {
+      "id": "game.metro_2033",
+      "code": "G13",
+      "name": "[游戏] 地铁 2033",
+      "category": "game",
+      "subTags": [
+        "fps",
+        "shooter",
+        "survival",
+        "post-apocalyptic"
+      ],
+      "summary": "地铁 2033 中文版：开火/瞄准、换弹 R、交互 E、跳/跑/蹲、手电 F、面罩 G、医疗 Q、滤芯 T、地图 M、背包 TAB。",
+      "file": "game/G13_metro-2033.json",
+      "exportFile": "G13_metro-2033.icp",
+      "inherits": "scenario.fps_mouse",
+      "elements": 15
+    },
+    {
+      "id": "game.stalker_trilogy",
+      "code": "G14",
+      "name": "[游戏] 潜行者三部曲",
+      "category": "game",
+      "subTags": [
+        "fps",
+        "shooter",
+        "survival",
+        "open-world",
+        "classic"
+      ],
+      "summary": "潜行者三部曲中文版：开火/瞄准、换弹 R、交互 E、跳/跑/蹲、背包 TAB、地图 M、药品 1、手电 F、菜单 ESC。",
+      "file": "game/G14_stalker-trilogy.json",
+      "exportFile": "G14_stalker-trilogy.icp",
+      "inherits": "scenario.fps_mouse",
+      "elements": 14
+    },
+    {
+      "id": "game.nfs_mw",
+      "code": "G15",
+      "name": "[游戏] 极品飞车：最高通缉（2005 / 2012）",
+      "category": "game",
+      "subTags": [
+        "racing",
+        "arcade-racing",
+        "need-for-speed",
+        "open-world"
+      ],
+      "summary": "极品飞车：最高通缉 2005/2012 中文版：左转/右转、油门/刹车、手刹 Space、氮气右 Ctrl、漂移 Shift、重置 R、视角 C、喇叭 H、确认/菜单。",
+      "file": "game/G15_nfs-mw.json",
+      "exportFile": "G15_nfs-mw.icp",
+      "inherits": "scenario.racing",
+      "elements": 12
+    },
+    {
+      "id": "game.flatout_2",
+      "code": "G16",
+      "name": "[游戏] FlatOut 2 / 终极横冲直撞",
+      "category": "game",
+      "subTags": [
+        "racing",
+        "demolition",
+        "arcade-racing",
+        "classic"
+      ],
+      "summary": "FlatOut 2 / 终极横冲直撞中文版：方向键转向/油门刹车、Space 手刹、氮气、漂移、重置 R、视角 C、确认 Enter、菜单 Esc。",
+      "file": "game/G16_flatout-2.json",
+      "exportFile": "G16_flatout-2.icp",
+      "inherits": "scenario.racing",
+      "elements": 12
+    },
+    {
+      "id": "game.warcraft_3",
+      "code": "G17",
+      "name": "[游戏] 魔兽争霸 3",
+      "category": "game",
+      "subTags": [
+        "rts",
+        "strategy",
+        "blizzard",
+        "dense-buttons",
+        "chinese-layout"
+      ],
+      "summary": "魔兽争霸 3 中文版：保留五气魔兽的 Ctrl/Shift/Alt、F1-F4、1-9 编队，再加基地 Backspace、回车、空格、菜单 Esc 与攻击/停止/技能/建造命令。",
+      "file": "game/G17_warcraft-3.json",
+      "exportFile": "G17_warcraft-3.icp",
+      "inherits": "scenario.rts",
+      "elements": 30
+    },
+    {
+      "id": "game.starcraft",
+      "code": "G18",
+      "name": "[游戏] 星际争霸",
+      "category": "game",
+      "subTags": [
+        "rts",
+        "strategy",
+        "sci-fi",
+        "dense-buttons"
+      ],
+      "summary": "星际争霸中文版：方向键移镜头、左右键/滚轮、Ctrl、1-4/F1-F4、1-9 编队与攻击/停止/技能/建造命令。",
+      "file": "game/G18_starcraft.json",
+      "exportFile": "G18_starcraft.icp",
+      "inherits": "scenario.rts",
+      "elements": 27
+    },
+    {
+      "id": "game.sango_7",
+      "code": "G19",
+      "name": "[游戏] 三国群英传 7",
+      "category": "game",
+      "subTags": [
+        "rts",
+        "strategy",
+        "chinese-game",
+        "dense-buttons"
+      ],
+      "summary": "三国群英传 7 中文版：保留官方 WASD、Space、Esc、E、F1-F3、1-5、Tab、鼠标右键与 Ctrl，去掉与 WASD 的 A、数字 1 重复的通用攻击/建造槽位，补全 1-9/F1-F4 编队与计策/内政/地图命令。",
+      "file": "game/G19_sango-7.json",
+      "exportFile": "G19_sango-7.icp",
+      "inherits": "scenario.rts",
+      "elements": 26
+    },
+    {
+      "id": "game.baldurs_gate_3",
+      "code": "G20",
+      "name": "[游戏] 博德之门 3",
+      "category": "game",
+      "subTags": [
+        "crpg",
+        "turn-based",
+        "dnd",
+        "party",
+        "point-click"
+      ],
+      "summary": "博德之门 3 中文版：触控板光标、确认/取消、暂停 Space、回合 Enter、切人 Tab、潜行 C、群体 G、互动 F、1-6 技能与 Ctrl/Shift/Alt 修饰键。",
+      "file": "game/G20_baldurs-gate-3.json",
+      "exportFile": "G20_baldurs-gate-3.icp",
+      "inherits": "scenario.crpg_tactics",
+      "elements": 21
+    },
+    {
+      "id": "game.dragon_age",
+      "code": "G21",
+      "name": "[游戏] 龙腾世纪：起源 / 审判",
+      "category": "game",
+      "subTags": [
+        "crpg",
+        "tactics",
+        "party",
+        "fantasy",
+        "point-click"
+      ],
+      "summary": "龙腾世纪起源/审判中文版：触控板光标、左键确认/右键取消、Space 暂停、Y 战术、Tab 切人、C 角色、1-6 技能、G 队伍、F 互动、M 地图。",
+      "file": "game/G21_dragon-age.json",
+      "exportFile": "G21_dragon-age.icp",
+      "inherits": "scenario.crpg_tactics",
+      "elements": 21
+    },
+    {
+      "id": "game.mount_and_blade_warband",
+      "code": "G22",
+      "name": "[游戏] 骑马与砍杀：战团",
+      "category": "game",
+      "subTags": [
+        "action-rpg",
+        "sandbox",
+        "medieval",
+        "strategy",
+        "hybrid"
+      ],
+      "summary": "骑马与砍杀战团中文版：左键攻击/右键格挡、E 踢击、Space 跳、Shift 步行、F 交互、Z 上马、X 武器模式、I 背包、L 日志、Backspace 命令、1-4 编队。",
+      "file": "game/G22_mount-and-blade-warband.json",
+      "exportFile": "G22_mount-and-blade-warband.icp",
+      "inherits": "scenario.arpg_action",
+      "elements": 17
+    },
+    {
+      "id": "game.resident_evil_5_6",
+      "code": "G23",
+      "name": "[游戏] 生化危机 5 / 6",
+      "category": "game",
+      "subTags": [
+        "action-horror",
+        "shooter",
+        "co-op",
+        "over-the-shoulder"
+      ],
+      "summary": "生化危机 5 / 6 中文版：开火/瞄准、换弹 R、互动 F、冲刺 Space、C 蹲、换枪 G、道具 E、治疗 1、队友 V、菜单 Esc、地图 M。",
+      "file": "game/G23_resident-evil-5-6.json",
+      "exportFile": "G23_resident-evil-5-6.icp",
+      "inherits": "scenario.fps_mouse",
+      "elements": 14
+    },
+    {
+      "id": "game.the_forest",
+      "code": "G24",
+      "name": "[游戏] 森林",
+      "category": "game",
+      "subTags": [
+        "survival",
+        "crafting",
+        "horror",
+        "co-op",
+        "open-world"
+      ],
+      "summary": "森林中文版：攻击/格挡、跳 Space、交互 E、跑 Shift、蹲 Ctrl、制作 B、背包 I、地图 M、手电 L、1-4 快捷栏。",
+      "file": "game/G24_the-forest.json",
+      "exportFile": "G24_the-forest.icp",
+      "inherits": "scenario.survival_sandbox",
+      "elements": 17
+    },
+    {
+      "id": "game.project_zomboid",
+      "code": "G25",
+      "name": "[游戏] 僵尸毁灭工程",
+      "category": "game",
+      "subTags": [
+        "survival",
+        "zombie",
+        "sandbox",
+        "isometric",
+        "crafting"
+      ],
+      "summary": "僵尸毁灭工程中文版：攻击 LMB、瞄准 RMB、交互 E、跑 Shift、蹲 Ctrl、跳 Space、制作 B、背包 I、地图 M、手电 F、1-4 快捷栏。",
+      "file": "game/G25_project-zomboid.json",
+      "exportFile": "G25_project-zomboid.icp",
+      "inherits": "scenario.survival_sandbox",
+      "elements": 17
+    },
+    {
+      "id": "game.hades",
+      "code": "G26",
+      "name": "[游戏] 哈迪斯",
+      "category": "game",
+      "subTags": [
+        "roguelike",
+        "action",
+        "gamepad",
+        "isometric",
+        "hack-and-slash"
+      ],
+      "summary": "哈迪斯手柄中文版：左摇杆移动/右摇杆视角，X 攻击、Y 特攻、A 冲刺、B 施法，L1 图鉴/L2 召唤，R1 互动/R2 辅助，R3 祝福，选择/开始。",
+      "file": "game/G26_hades.json",
+      "exportFile": "G26_hades.icp",
+      "inherits": "universal.standard_gamepad",
+      "elements": 14
+    },
+    {
+      "id": "game.usf4",
+      "code": "G27",
+      "name": "[游戏] 超级街头霸王 4",
+      "category": "game",
+      "subTags": [
+        "fighting",
+        "arcade",
+        "gamepad",
+        "six-button"
+      ],
+      "summary": "超级街头霸王 4 手柄中文版：方向键移动，X 轻拳/Y 中拳/A 轻脚/B 中脚，R1 重拳/R2 重脚，选择/开始。",
+      "file": "game/G27_usf4.json",
+      "exportFile": "G27_usf4.icp",
+      "inherits": "universal.retro_handheld",
+      "elements": 9
+    },
+    {
+      "id": "game.sonic_mania",
+      "code": "G28",
+      "name": "[游戏] 索尼克：狂欢",
+      "category": "game",
+      "subTags": [
+        "platformer",
+        "sonic",
+        "2d",
+        "speedrun"
+      ],
+      "summary": "索尼克狂欢中文版：方向键移动，W 跳、A 旋转、Q 冲刺、S 技能、Enter 开始、Esc 菜单，沿用官方 Sonic Mania 键位。",
+      "file": "game/G28_sonic-mania.json",
+      "exportFile": "G28_sonic-mania.icp",
+      "inherits": "scenario.platformer",
+      "elements": 7
+    },
+    {
+      "id": "game.shovel_knight",
+      "code": "G29",
+      "name": "[游戏] 铲子骑士",
+      "category": "game",
+      "subTags": [
+        "platformer",
+        "retro",
+        "2d",
+        "action"
+      ],
+      "summary": "铲子骑士中文版：WASD 移动、J 铲击、L 跳、K 冲刺、E 道具、I 物品、Enter 开始、Esc 菜单。",
+      "file": "game/G29_shovel-knight.json",
+      "exportFile": "G29_shovel-knight.icp",
+      "inherits": "scenario.platformer",
+      "elements": 8
+    },
+    {
+      "id": "game.cuphead",
+      "code": "G30",
+      "name": "[游戏] 茶杯头",
+      "category": "game",
+      "subTags": [
+        "platformer",
+        "run-and-gun",
+        "boss-fight",
+        "2d",
+        "difficult"
+      ],
+      "summary": "茶杯头中文版：方向键移动，Z 跳、X 射击、V 冲刺、Shift 必杀、Tab 切换、Esc 菜单。",
+      "file": "game/G30_cuphead.json",
+      "exportFile": "G30_cuphead.icp",
+      "inherits": "scenario.platformer",
+      "elements": 7
+    },
+    {
+      "id": "game.undertale",
+      "code": "G31",
+      "name": "[游戏] 传说之下",
+      "category": "game",
+      "subTags": [
+        "rpg",
+        "pixel",
+        "2d",
+        "story",
+        "turn-based"
+      ],
+      "summary": "传说之下中文版：方向键移动，Z 确认、X 取消、C 菜单、Enter 交互、F4 全屏、Esc 菜单。",
+      "file": "game/G31_undertale.json",
+      "exportFile": "G31_undertale.icp",
+      "inherits": "scenario.platformer",
+      "elements": 7
+    },
+    {
+      "id": "game.pes",
+      "code": "G32",
+      "name": "[游戏] 实况足球（PES）",
+      "category": "game",
+      "subTags": [
+        "sports",
+        "football",
+        "soccer",
+        "konami",
         "gamepad"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 13,
-      "size": 2380,
-      "sha256": "77ccfe651470c1ccfe5a2ab306da1bc7e23e2f56668a084714e3cdbc2ecdb0b9",
-      "notes": "生化危机 5 虚拟手柄：左摇杆+方向键+右摇杆+ABXY+LB/LT/RB/RT+Start/Select；键位来自 winebox64 现有配置。",
-      "references": [
-        "winebox64 Resident Evil 5 (Apache-2.0)"
-      ],
-      "game": "Resident Evil 5",
-      "aliases": [
-        "RE5",
-        "Biohazard 5",
-        "生化危机5"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "实况足球中文手柄版：左摇杆移动，A 短传、B 射门、X 冲刺、Y 直塞，L1 切换/L2 变向，R1 护球/R2 加速，选择暂停/开始。",
+      "file": "game/G32_pes.json",
+      "exportFile": "G32_pes.icp",
+      "inherits": "scenario.sports",
+      "elements": 11
     },
     {
-      "id": 130,
-      "file": "G10_MUGEN.icp",
-      "name": "[游戏] MUGEN",
+      "id": "game.buckshot_roulette",
+      "code": "G33",
+      "name": "[游戏] 恶魔轮盘赌",
       "category": "game",
-      "tags": [
-        "game",
-        "mugen",
-        "fighting"
+      "subTags": [
+        "horror",
+        "turn-based",
+        "multiplayer",
+        "mouse",
+        "indie"
       ],
-      "source": "original",
-      "author": "mihsian77",
-      "license": "MIT",
-      "compat": [
-        "winrunner",
-        "moonlator"
-      ],
-      "elements": 10,
-      "size": 1582,
-      "sha256": "29523374de27435ac31b1e8d73fd8811e8a49efdba783789e062c7131eefc308",
-      "notes": "MUGEN：WASD 方向 + J/K/L/U/I/O 六攻击键（A/B/C/X/Y/Z 默认映射）+ Space/P/Esc；原 PR2 的 ARCADE_STICK 改为通用 D_PAD，避免目标 App 不识别。",
-      "references": [
-        "PR2 MUGEN (NeuralScale v6 / GPL-3.0 参考)"
-      ],
-      "game": "M.U.G.E.N",
-      "aliases": [
-        "MUGEN",
-        "Mugen"
-      ],
-      "knownIssues": [
-        "未真机验证；按 PC 默认键位和社区配置参考整理，不同版本/模组可能需手动改键"
-      ],
-      "recommendedAspectRatios": [
-        "16:9",
-        "20:9"
-      ],
-      "orientation": "landscape",
-      "redistributable": true
+      "summary": "恶魔轮盘赌中文版：触控板光标，左键开枪/确认、右键查看、Space 继续、A 道具、Esc 菜单；紧凑 5 键布局。",
+      "file": "game/G33_buckshot-roulette.json",
+      "exportFile": "G33_buckshot-roulette.icp",
+      "inherits": "scenario.point_click_vn",
+      "elements": 6
     }
   ],
-  "repository": "https://github.com/mihsian77/winlator-components",
-  "compatibility": {
-    "targets": [
-      "WinRunner (official-line fork)",
-      "moonlator (Bionic line)"
+  "iconLibrary": "icon_library.json",
+  "capabilityMatrix": "ecosystem/capability_matrix.json",
+  "icons": {
+    "sheet": "icons/sheet.png",
+    "sizes": [
+      256,
+      128
     ],
-    "types": [
-      "BUTTON",
-      "D_PAD",
-      "STICK",
-      "TRACKPAD"
-    ],
-    "shapes": [
-      "CIRCLE",
-      "RECT",
-      "ROUND_RECT",
-      "SQUARE"
-    ],
-    "iconIds": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5
-    ],
-    "notes": [
-      "iconId 0 走文字，1-5 是两端语义一致的回车/方向箭头",
-      "不使用 RADIAL_MENU / MIDI_KEY / ARCADE_STICK / Bannerlator 扩展类型",
-      "mouseMoveMode 只写 true，不写 false",
-      "只使用两端共同支持的字段和标准绑定名"
+    "webp128": "icons/128-webp",
+    "slots": 36
+  },
+  "exports": {
+    "standard": "export/standard/manifest.json",
+    "extended": "export/extended/manifest.json",
+    "labelModeVariants": {
+      "auto": "export/standard/manifest.json",
+      "chinese": "export/standard-chinese/manifest.json",
+      "key": "export/standard-key/manifest.json"
+    },
+    "branchProfiles": [
+      "export/banner40_expandable-icons/manifest.json",
+      "export/banner40_expandable/manifest.json",
+      "export/combo40_custom-icons/manifest.json",
+      "export/combo40_custom/manifest.json",
+      "export/hostei18_custom-icons/manifest.json",
+      "export/hostei18_custom/manifest.json",
+      "export/hostei18_custom_b64-icons/manifest.json",
+      "export/hostei18_custom_b64/manifest.json",
+      "export/prism_dynamic-icons/manifest.json",
+      "export/prism_dynamic/manifest.json",
+      "export/radial_midi-icons/manifest.json",
+      "export/radial_midi/manifest.json",
+      "export/winlite43_dynamic-icons/manifest.json",
+      "export/winlite43_dynamic/manifest.json"
     ]
   }
 }

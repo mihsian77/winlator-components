@@ -1,0 +1,199 @@
+{
+  "id": "f8a6d1255a4cf1344731c58b6eef649129c96162",
+  "name": "[通用] 桌面触控板",
+  "cursorSpeed": 1.0,
+  "elements": [
+    {
+      "type": "TRACKPAD",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_MOVE_UP",
+        "MOUSE_MOVE_RIGHT",
+        "MOUSE_MOVE_DOWN",
+        "MOUSE_MOVE_LEFT"
+      ],
+      "scale": 1.9,
+      "x": 0.32,
+      "y": 0.55,
+      "toggleSwitch": false,
+      "text": "",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_LEFT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 1.05,
+      "x": 0.8,
+      "y": 0.72,
+      "toggleSwitch": false,
+      "text": "左键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_RIGHT_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.95,
+      "x": 0.91,
+      "y": 0.62,
+      "toggleSwitch": false,
+      "text": "右键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "CIRCLE",
+      "bindings": [
+        "MOUSE_MIDDLE_BUTTON",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.92,
+      "y": 0.8,
+      "toggleSwitch": false,
+      "text": "中键",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "MOUSE_SCROLL_UP",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.84,
+      "y": 0.38,
+      "toggleSwitch": false,
+      "text": "滚轮↑",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "MOUSE_SCROLL_DOWN",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.94,
+      "y": 0.38,
+      "toggleSwitch": false,
+      "text": "滚轮↓",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_BKSP",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.42,
+      "y": 0.93,
+      "toggleSwitch": false,
+      "text": "退格",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_TAB",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.51,
+      "y": 0.93,
+      "toggleSwitch": false,
+      "text": "Tab",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ENTER",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.6,
+      "y": 0.93,
+      "toggleSwitch": false,
+      "text": "回车",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_SPACE",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.85,
+      "x": 0.69,
+      "y": 0.93,
+      "toggleSwitch": false,
+      "text": "空格",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ESC",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.84,
+      "y": 0.12,
+      "toggleSwitch": false,
+      "text": "菜单·Esc",
+      "iconId": 0
+    },
+    {
+      "type": "BUTTON",
+      "shape": "ROUND_RECT",
+      "bindings": [
+        "KEY_ALT_L",
+        "KEY_TAB",
+        "NONE",
+        "NONE"
+      ],
+      "scale": 0.8,
+      "x": 0.93,
+      "y": 0.12,
+      "toggleSwitch": false,
+      "text": "Alt+Tab",
+      "iconId": 0
+    }
+  ]
+}

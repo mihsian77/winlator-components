@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""离线校验 input_controls/ Pack v1 的 manifest、文件哈希与跨端兼容白名单。
+"""离线校验 input_controls/ Pack v2 的 manifest、索引与跨端兼容白名单。
 
 不依赖 WinRunner / moonlator 源码，只检查清单自洽和两端共同白名单：
 类型、形状、绑定、图标范围、仅共同字段、mouseMoveMode 只写 true、
@@ -10,14 +10,10 @@
   python3 tools/check_input_controls.py --root /path/to/winlator-components
 """
 import argparse
-import hashlib
 import json
 import math
 import os
-import re
 import sys
-
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 COMMON_TYPES = frozenset({"BUTTON", "D_PAD", "STICK", "TRACKPAD"})
 COMMON_SHAPES = frozenset({"CIRCLE", "RECT", "ROUND_RECT", "SQUARE"})
@@ -49,9 +45,7 @@ ALLOWED_ICONS = frozenset({0, 1, 2, 3, 4, 5})
 ELEMENT_FIELDS = {"type", "shape", "bindings", "scale", "x", "y", "toggleSwitch", "text", "iconId", "opacity", "mouseMoveMode"}
 REQUIRED_ELEMENT_FIELDS = {"type", "shape", "bindings", "scale", "x", "y", "toggleSwitch", "text", "iconId"}
 TOP_FIELDS = {"id", "name", "cursorSpeed", "elements"}
-ITEM_FIELDS = {"id", "file", "name", "category", "game", "aliases", "tags", "source", "author", "license",
-               "redistributable", "compat", "recommendedAspectRatios", "orientation", "elements",
-               "size", "sha256", "notes", "references", "knownIssues"}
+ITEM_FIELDS = {"id", "code", "name", "category", "exportFile", "elements"}
 HALF_K = {"CIRCLE": 3.0, "RECT": 4.0, "ROUND_RECT": 4.0, "SQUARE": 2.5}
 TOL = 0.002
 
@@ -88,15 +82,16 @@ def _overlap(a, b, hfrac):
 
 
 def _validate_profile(data, item, file_path, errors):
-    label = item["file"]
+    label = item["exportFile"]
     if not isinstance(data, dict):
         errors.append(f"input_controls/{label}: 顶层不是 JSON 对象")
         return
     extra = set(data) - TOP_FIELDS
     if extra:
         errors.append(f"input_controls/{label}: 顶层有非共同字段 {sorted(extra)}")
-    if not isinstance(data.get("id"), int) or isinstance(data.get("id"), bool):
-        errors.append(f"input_controls/{label}: id 必须是整数")
+    pid = data.get("id")
+    if not (isinstance(pid, int) and not isinstance(pid, bool)) and not (isinstance(pid, str) and pid.strip()):
+        errors.append(f"input_controls/{label}: id 必须是非空字符串或整数")
     if data.get("name") != item["name"]:
         errors.append(f"input_controls/{label}: 内部 name 与 manifest 不一致")
     if not isinstance(data.get("cursorSpeed", 1.0), (int, float)):
@@ -191,9 +186,11 @@ def check_manifest(root):
     if not isinstance(manifest, dict):
         errors.append("input_controls/manifest.json: 顶层不是对象")
         return errors, warnings
-    if manifest.get("schemaVersion") != 1:
-        errors.append("input_controls/manifest.json: schemaVersion 必须为 1")
-    for k in ("pack", "version", "description", "license", "updated"):
+    if manifest.get("schemaVersion") != 2:
+        errors.append("input_controls/manifest.json: schemaVersion 必须为 2")
+    if manifest.get("pack") != "pulse-input-pack":
+        errors.append("input_controls/manifest.json: pack 必须为 pulse-input-pack")
+    for k in ("name", "version", "description", "license", "updated"):
         if not isinstance(manifest.get(k), str) or not manifest.get(k).strip():
             errors.append(f"input_controls/manifest.json: 缺少字段 {k}")
     cats = manifest.get("categories")
@@ -219,94 +216,63 @@ def check_manifest(root):
     else:
         errors.append("input_controls: 缺少 index.txt")
 
-    # names of existing non-manifest profiles, to catch collisions
-    manifest_files = set()
-    for it in items:
-        if isinstance(it, dict) and isinstance(it.get("file"), str):
-            manifest_files.add(it["file"])
-    other_names = set()
-    for fn in os.listdir(d):
-        if fn.endswith(".icp") and fn not in manifest_files:
-            try:
-                with open(os.path.join(d, fn), encoding="utf-8") as f:
-                    other_names.add(json.load(f).get("name", ""))
-            except Exception:
-                pass
-
     seen_names = {}
+    seen_codes = set()
     seen_files = set()
     for it in items:
         if not isinstance(it, dict):
             errors.append("input_controls/manifest.json: items 条目不对象")
             continue
-        fn = it.get("file")
+        fn = it.get("exportFile")
         if not isinstance(fn, str) or not fn.endswith(".icp") or "/" in fn or "\\" in fn:
-            errors.append(f"input_controls/manifest.json: 非法 file {fn!r}")
+            errors.append(f"input_controls/manifest.json: 非法 exportFile {fn!r}")
             continue
         missing_fields = ITEM_FIELDS - set(it)
         if missing_fields:
             errors.append(f"input_controls/{fn}: manifest 缺字段 {sorted(missing_fields)}")
         if fn in seen_files:
-            errors.append(f"input_controls/{fn}: manifest 中重复 file")
+            errors.append(f"input_controls/{fn}: manifest 中重复 exportFile")
         seen_files.add(fn)
         if it.get("category") not in cat_ids:
             errors.append(f"input_controls/{fn}: category {it.get('category')!r} 不在 categories")
+        code = it.get("code")
+        if not isinstance(code, str) or not code.strip():
+            errors.append(f"input_controls/{fn}: 缺少 code")
+        elif code in seen_codes:
+            errors.append(f"input_controls/{fn}: code {code} 重复")
+        seen_codes.add(code)
         nm = it.get("name")
         if not isinstance(nm, str) or not nm.startswith(("[通用]", "[场景]", "[游戏]")):
             errors.append(f"input_controls/{fn}: name 缺少分类前缀")
         if nm in seen_names:
             errors.append(f"input_controls/{fn}: name 与 {seen_names[nm]} 重复")
-        elif nm in other_names:
-            errors.append(f"input_controls/{fn}: name 与已有配置重名")
         seen_names[nm] = fn
-        if not isinstance(fn, str) or fn not in index_names:
+        if fn not in index_names:
             errors.append(f"input_controls/{fn}: 未列入 index.txt")
         path = os.path.join(d, fn)
         if not os.path.isfile(path):
             errors.append(f"input_controls/{fn}: 文件不存在")
             continue
-        with open(path, "rb") as f:
-            raw = f.read()
-        if it.get("size") != len(raw):
-            errors.append(f"input_controls/{fn}: size 与文件不一致")
-        sha = hashlib.sha256(raw).hexdigest()
-        if not isinstance(it.get("sha256"), str) or not HEX64.match(it["sha256"]):
-            errors.append(f"input_controls/{fn}: sha256 格式错误")
-        elif it["sha256"] != sha:
-            errors.append(f"input_controls/{fn}: sha256 与文件不一致")
-        if not isinstance(it.get("source"), str) or not it["source"].strip():
-            errors.append(f"input_controls/{fn}: source 为空")
-        if not isinstance(it.get("author"), str) or not it["author"].strip():
-            errors.append(f"input_controls/{fn}: author 为空")
-        if not isinstance(it.get("license"), str) or not it["license"].strip():
-            errors.append(f"input_controls/{fn}: license 为空")
-        if it.get("redistributable") is not True:
-            errors.append(f"input_controls/{fn}: redistributable 必须为 true")
-        if not isinstance(it.get("aliases"), list) or not isinstance(it.get("tags"), list):
-            errors.append(f"input_controls/{fn}: aliases/tags 必须是数组")
-        if not isinstance(it.get("references"), list) or not isinstance(it.get("knownIssues"), list):
-            errors.append(f"input_controls/{fn}: references/knownIssues 必须是数组")
-        if it.get("orientation") != "landscape":
-            errors.append(f"input_controls/{fn}: orientation 必须为 landscape")
-        if not isinstance(it.get("recommendedAspectRatios"), list) or not it["recommendedAspectRatios"]:
-            errors.append(f"input_controls/{fn}: recommendedAspectRatios 缺失")
-        if set(it.get("compat") or []) != {"winrunner", "moonlator"}:
-            errors.append(f"input_controls/{fn}: compat 必须包含 winrunner 与 moonlator")
         try:
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
         except Exception as exc:
             errors.append(f"input_controls/{fn}: JSON 解析失败 {exc}")
             continue
-        if isinstance(data, dict) and data.get("elements") and len(data["elements"]) != it.get("elements"):
+        if isinstance(data, dict) and isinstance(data.get("elements"), list) and len(data["elements"]) != it.get("elements"):
             errors.append(f"input_controls/{fn}: elements 数量与 manifest 不一致")
         _validate_profile(data, it, path, errors)
+
+    for fn in sorted(set(index_names) - seen_files):
+        errors.append(f"input_controls/index.txt: 列了未在 manifest 中的文件 {fn}")
+    for fn in sorted(f for f in os.listdir(d) if f.endswith(".icp") and f not in seen_files):
+        errors.append(f"input_controls: 有未在 manifest 中的 .icp 文件 {fn}")
     return errors, warnings
 
 
 def main():
     default_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ap = argparse.ArgumentParser(description="校验 input_controls Pack v1 manifest 与跨端兼容性（离线）")
+    ap = argparse.ArgumentParser(description="校验 input_controls Pack v2 manifest 与跨端兼容性（离线）")
     ap.add_argument("--root", default=default_root, help="仓库根目录")
     args = ap.parse_args()
     errors, warnings = check_manifest(args.root)
