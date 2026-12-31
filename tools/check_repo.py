@@ -13,11 +13,15 @@ import json
 import os
 import re
 import sys
+import urllib.parse
+import urllib.request
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 SHA_LINE = re.compile(r"^([0-9a-f]{64})  (.+)$")
 RESERVED_DIRS = {"docs", "tools", "tests", ".github", "input_controls", "moonlator", "__pycache__"}
 REQUIRED = ["index.txt", "sha256.txt", "meta.json", "catalog.json"]
+OUR_REPO = "mihsian77/winlator-components"
+NON_COMPONENT_RELEASE_PREFIXES = ("input-controls-",)
 
 
 def read_lines(path):
@@ -240,10 +244,113 @@ def find_release_dirs(root):
     return names
 
 
+def _remote_sha256(asset):
+    digest = (asset.get("digest") or "").strip()
+    if digest.startswith("sha256:") and len(digest) == 7 + 64:
+        return digest[7:].lower()
+    return ""
+
+
+def check_online(root, releases, errors, warnings):
+    """拿远端 Release 快照核对本地索引，专门抓“全绿但下载 404”的悬空条目。"""
+    local_dirs = set(find_release_dirs(root))
+    remote = {
+        r["tag_name"]: r for r in releases
+        if not r.get("draft")
+        and not r["tag_name"].startswith(NON_COMPONENT_RELEASE_PREFIXES)
+    }
+    only_remote = sorted(set(remote) - local_dirs)
+    only_local = sorted(local_dirs - set(remote))
+    if only_remote:
+        errors.append(f"online: 远端 Release 存在但本地没有分类目录 {only_remote[:5]}")
+    if only_local:
+        errors.append(f"online: 本地分类目录没有对应 Release {only_local[:5]}")
+
+    for name in sorted(local_dirs & set(remote)):
+        assets = remote[name].get("assets", [])
+        by_name = {a.get("name", ""): a for a in assets}
+        idx_path = os.path.join(root, name, "index.txt")
+        if not os.path.isfile(idx_path):
+            continue
+        idx = [line.strip() for line in read_lines(idx_path)
+               if line.strip() and not line.strip().startswith("#")]
+        dangling = sorted(set(idx) - set(by_name))
+        if dangling:
+            errors.append(f"online: {name}/index.txt 引用了远端不存在的资产 {dangling[:5]}")
+        non_dev = {n for n in by_name if "-dev" not in n}
+        omitted = sorted(non_dev - set(idx))
+        if omitted:
+            errors.append(f"online: {name}/index.txt 漏掉远端资产 {omitted[:5]}")
+
+        cat_path = os.path.join(root, name, "catalog.json")
+        if not os.path.isfile(cat_path):
+            continue
+        try:
+            with open(cat_path, encoding="utf-8") as f:
+                catalog = json.load(f)
+        except Exception:
+            continue
+        for entry in catalog.get("entries", []):
+            fname = entry.get("file", "")
+            asset = by_name.get(fname)
+            if not asset:
+                continue  # 已由 index 悬空检查覆盖
+            local_sha = (entry.get("sha256") or "").lower()
+            remote_sha = _remote_sha256(asset)
+            if local_sha and remote_sha and local_sha != remote_sha:
+                errors.append(
+                    f"online: {name}/{fname} catalog sha256 与远端 digest 不一致")
+
+    moon_path = os.path.join(root, "moonlator", "contents.json")
+    if os.path.isfile(moon_path):
+        try:
+            with open(moon_path, encoding="utf-8") as f:
+                entries = json.load(f)
+        except Exception as e:
+            errors.append(f"online: 读取 moonlator/contents.json 失败 {e}")
+            entries = []
+        for entry in entries:
+            url = entry.get("remoteUrl", "")
+            path = urllib.parse.unquote(urllib.parse.urlsplit(url).path)
+            parts = path.split("/")
+            if len(parts) < 2:
+                errors.append(f"online: moonlator 条目 remoteUrl 无法解析: {url}")
+                continue
+            tag, fname = parts[-2], parts[-1]
+            if tag not in remote:
+                errors.append(f"online: moonlator 条目指向不存在的 Release {tag}: {fname}")
+                continue
+            names = {a.get("name", "") for a in remote[tag].get("assets", [])}
+            if fname not in names:
+                errors.append(f"online: moonlator 条目引用了远端不存在的资产 {tag}/{fname}")
+
+
+def fetch_releases(repo, token=""):
+    url = f"https://api.github.com/repos/{repo}/releases"
+    page = 1
+    out = []
+    while True:
+        req = urllib.request.Request(f"{url}?per_page=100&page={page}")
+        req.add_header("X-GitHub-Api-Version", "2022-11-28")
+        if token:
+            req.add_header("Authorization", f"token {token}")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            batch = json.loads(resp.read())
+        if not isinstance(batch, list):
+            raise RuntimeError("GitHub Releases API 返回的不是数组")
+        out.extend(batch)
+        if len(batch) < 100:
+            return out
+        page += 1
+
+
 def main():
     default_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ap = argparse.ArgumentParser(description="校验组件仓四件套一致性（离线）")
+    ap = argparse.ArgumentParser(description="校验组件仓四件套一致性（默认离线）")
     ap.add_argument("--root", default=default_root, help="仓库根目录")
+    ap.add_argument("--online", action="store_true",
+                    help="额外拉取 GitHub Release 核对悬空/遗漏资产（需网络）")
+    ap.add_argument("--repo", default=OUR_REPO, help="--online 使用的 GitHub 仓库")
     args = ap.parse_args()
 
     errors = []
@@ -255,6 +362,15 @@ def main():
         check_release(args.root, name, errors, warnings)
     check_input_controls(args.root, errors, warnings)
     check_moonlator(args.root, errors)
+    if args.online:
+        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("TOKEN") or ""
+        try:
+            remote_releases = fetch_releases(args.repo, token)
+        except Exception as e:
+            errors.append(f"online: 拉取 GitHub Release 失败: {e}")
+        else:
+            check_online(args.root, remote_releases, errors, warnings)
+            print(f"online: 已核对 {args.repo} 的 {len(remote_releases)} 个 Release")
 
     for w in warnings:
         print(f"WARN  {w}")

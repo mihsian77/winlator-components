@@ -5,13 +5,20 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '30 4 * * *'  # 每天同步完成后核对远端 Release 与本地索引
 
 permissions:
   contents: read
 
+concurrency:
+  group: component-check
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -25,7 +32,14 @@ jobs:
         run: |
           pip install zstandard
 
-      - name: Run checks
+      - name: Run offline checks
         run: |
           python3 tools/check_repo.py
           python3 -m unittest discover -s tests
+
+      - name: Run online release check
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/check_repo.py --online
