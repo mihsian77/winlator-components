@@ -281,6 +281,10 @@ def check_online(root, releases, errors, warnings):
         omitted = sorted(non_dev - set(idx))
         if omitted:
             errors.append(f"online: {name}/index.txt 漏掉远端资产 {omitted[:5]}")
+        missing_digest = sorted(n for n in non_dev if not _remote_sha256(by_name[n]))
+        if missing_digest:
+            errors.append(
+                f"online: {name} 远端资产缺少 sha256 digest {missing_digest[:5]}")
 
         cat_path = os.path.join(root, name, "catalog.json")
         if not os.path.isfile(cat_path):

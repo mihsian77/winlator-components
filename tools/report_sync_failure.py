@@ -31,14 +31,19 @@ def api_request(url, token, method="GET", payload=None):
 
 
 def find_open_issue(repo, title, token):
-    url = f"https://api.github.com/repos/{repo}/issues?state=open&per_page=100"
-    issues = api_request(url, token)
-    for issue in issues:
-        if "pull_request" in issue:
-            continue
-        if issue.get("title") == title:
-            return issue
-    return None
+    page = 1
+    while True:
+        url = (f"https://api.github.com/repos/{repo}/issues"
+               f"?state=open&per_page=100&page={page}")
+        issues = api_request(url, token)
+        for issue in issues:
+            if "pull_request" in issue:
+                continue
+            if issue.get("title") == title:
+                return issue
+        if len(issues) < 100:
+            return None
+        page += 1
 
 
 def report_failure(repo, workflow, run_url, details, token):

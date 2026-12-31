@@ -48,6 +48,7 @@ jobs:
       - name: Regenerate moonlator catalog
         id: moonlator
         if: ${{ !cancelled() && (steps.sync.outcome == 'success' || steps.sync.outcome == 'failure') }}
+        continue-on-error: true
         run: |
           python3 tools/gen_moonlator_catalog.py
 
@@ -60,7 +61,7 @@ jobs:
 
       - name: Commit and push
         id: commit
-        if: ${{ !cancelled() && steps.moonlator.outcome == 'success' && steps.check.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.check.outcome == 'success' }}
         run: |
           git config user.name "mihsian77"
           git config user.email "moon279@users.noreply.github.com"

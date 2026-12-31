@@ -66,6 +66,7 @@ class OnlineCheckTest(unittest.TestCase):
             errors = []
             check_repo.check_online(d, releases, errors, [])
             self.assertTrue(any("远端 Release 存在但本地没有分类目录" in e for e in errors))
+            self.assertTrue(any("缺少 sha256 digest" in e for e in errors))
 
 
 if __name__ == "__main__":

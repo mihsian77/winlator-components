@@ -6,7 +6,7 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: '30 4 * * *'  # 每天同步完成后核对远端 Release 与本地索引
+    - cron: '0 6 * * *'  # 每天同步窗口（02:00-04:00 UTC）结束后再核对远端 Release
 
 permissions:
   contents: read
