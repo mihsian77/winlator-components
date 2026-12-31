@@ -45,14 +45,14 @@
   },
   {
     "type": "D7VK",
-    "verName": "D7vk-3.2.1-a4a31f676",
+    "verName": "D7vk-3.2.1-ee4fc6bda",
     "verCode": 0,
-    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/d7vk-nightly/D7vk-3.2.1-a4a31f676.tzst",
-    "id": "d7vk-3.2.1-a4a31f676",
-    "name": "D7vk-3.2.1-a4a31f676",
+    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/d7vk-nightly/D7vk-3.2.1-ee4fc6bda.tzst",
+    "id": "d7vk-3.2.1-ee4fc6bda",
+    "name": "D7vk-3.2.1-ee4fc6bda",
     "channel": "prerelease",
     "note": "winlator-components",
-    "sha256": "d2f8a7e6d8795fc99368dd0ef8aa57fbb5afeca410a3f8423cb50b05274b4594"
+    "sha256": "0ebd107e5d983d2a76254d8dc7cedb6391049c3817bad9f924ba067d95d2866c"
   },
   {
     "type": "DXVK",
