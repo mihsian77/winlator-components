@@ -30,7 +30,7 @@ Pack v2.2 另发独立的 `input-controls-v2` Release（zip / manifest / index /
 ## 来源
 
 - **Box64 / WOWBox64 / FEX** → 自动同步自有的 `mihsian77/box64`、`mihsian77/FEX` Release（每天，规范命名后进组件仓）
-- **Turnip** → `mihsian77/winlator-driver-builder` 自动编译
+- **Turnip** → 由 `mihsian77/winlator-driver-builder` 自行构建，目前靠手动收录，尚未接入自动同步
 - **DXVK/VKD3D 稳定版** → 自动同步 `Arihany/WinlatorWCPHub`（每周）
 - **VKD3D / D7VK / Box64 每夜版** → 自动同步 `nicholasx417/WinNative-Components`（每天；Box64 每夜版保留作对照）
 - **旧版/特殊版** → 手动收录自官方 `brunodev85/winlator`、`afeimod/winlator-mod`、`Vauzi-17/710`、`ajay9634/PcEmuFiles-Hub`
