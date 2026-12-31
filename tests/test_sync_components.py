@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """sync_components.py 关键纯逻辑回归测试，不访问网络。"""
+import hashlib
 import io
 import json
 import os
@@ -192,6 +193,12 @@ class OwnSyncTest(unittest.TestCase):
                          ("box64", "box64-0.4.5-3-wl1.tzst"))
         self.assertEqual(sc.canonical_own_asset("wowbox64-v0.4.5-3-wl1.tzst"),
                          ("wowbox64", "wowbox64-0.4.5-3-wl1.tzst"))
+        # 文档规范顺序：fex-<version>-<variant>[-<build>]
+        self.assertEqual(sc.canonical_own_asset("fex-2612-arm64ec-wl2.tzst"),
+                         ("fex", "fex-2612-arm64ec-wl2.tzst"))
+        self.assertEqual(sc.canonical_own_asset("fex-2612-wow64-wl2.tzst"),
+                         ("fex", "fex-2612-wow64-wl2.tzst"))
+        # 旧顺序继续兼容
         self.assertEqual(sc.canonical_own_asset("fex-arm64ec-2612-wl2.tzst"),
                          ("fex", "fex-2612-arm64ec-wl2.tzst"))
         self.assertEqual(sc.canonical_own_asset("fex-wow64-2612-wl1.tzst"),
@@ -199,21 +206,22 @@ class OwnSyncTest(unittest.TestCase):
         self.assertIsNone(sc.canonical_own_asset("dxvk-3.2.1.tzst"))
 
     def test_sync_own_uploads_canonical_names_and_skips_existing(self):
+        digest = "sha256:" + "a" * 64
         releases = {
             "mihsian77/box64": [{"assets": [
-                {"name": "box64-0.4.5-3-wl1.tzst", "browser_download_url": "u-box64"},
-                {"name": "wowbox64-v0.4.5-3-wl1.tzst", "browser_download_url": "u-wow"},
+                {"name": "box64-0.4.5-3-wl1.tzst", "browser_download_url": "u-box64", "digest": digest},
+                {"name": "wowbox64-v0.4.5-3-wl1.tzst", "browser_download_url": "u-wow", "digest": digest},
             ]}],
             "mihsian77/FEX": [{"assets": [
-                {"name": "fex-arm64ec-2612-wl2.tzst", "browser_download_url": "u-fex-arm"},
-                {"name": "fex-wow64-2612-wl2.tzst", "browser_download_url": "u-fex-wow"},
+                {"name": "fex-2612-arm64ec-wl2.tzst", "browser_download_url": "u-fex-arm", "digest": digest},
+                {"name": "fex-2612-wow64-wl2.tzst", "browser_download_url": "u-fex-wow", "digest": digest},
             ]}],
         }
         known = {"box64": {"box64-0.4.5-3-wl1.tzst"}}
 
         def fake_api_get(url):
             for repo, items in releases.items():
-                if url == f"https://api.github.com/repos/{repo}/releases?per_page=100":
+                if url == f"https://api.github.com/repos/{repo}/releases?per_page=100&page=1":
                     return items
             raise AssertionError(url)
 
@@ -221,7 +229,7 @@ class OwnSyncTest(unittest.TestCase):
             return 7, known.setdefault(tag, set())
 
         uploads = []
-        def fake_download(url, dest):
+        def fake_download(url, dest, **kwargs):
             with open(dest, "w") as f:
                 f.write(url)
 
@@ -248,6 +256,18 @@ class SyncWorkflowTest(unittest.TestCase):
                 text = f.read()
             self.assertIn("tools/gen_moonlator_catalog.py", text, name)
             self.assertIn("moonlator/contents.json", text, name)
+            self.assertIn("concurrency:", text, name)
+            self.assertIn("timeout-minutes:", text, name)
+            self.assertIn("continue-on-error: true", text, name)
+            self.assertIn("issues: write", text, name)
+            self.assertIn("tools/report_sync_failure.py", text, name)
+
+    def test_check_workflow_runs_online_schedule(self):
+        path = os.path.join(os.path.dirname(__file__), "..", ".github", "workflows", "check-repo.yml")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("schedule:", text)
+        self.assertIn("check_repo.py --online", text)
 
 
 class MoonlatorCatalogTest(unittest.TestCase):
@@ -310,6 +330,80 @@ class InputControlsPackTest(unittest.TestCase):
                 json.dump(manifest, f, ensure_ascii=False)
             errors, _ = check_input_controls.check_manifest(d)
             self.assertTrue(any("未列入 index.txt" in e for e in errors))
+
+
+class HardeningTest(unittest.TestCase):
+    def test_safe_asset_name(self):
+        self.assertTrue(sc.safe_asset_name("dxvk-3.2.1.tzst"))
+        self.assertFalse(sc.safe_asset_name("../evil.tzst"))
+        self.assertFalse(sc.safe_asset_name("C:/evil.tzst"))
+        self.assertFalse(sc.safe_asset_name("bad name.tzst"))
+        self.assertFalse(sc.safe_asset_name(".hidden.tzst"))
+
+    def test_download_file_verifies_digest(self):
+        class FakeResp:
+            def __init__(self, data):
+                self.data = data
+            def read(self, n=-1):
+                chunk, self.data = self.data[:n], self.data[n:]
+                return chunk
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+        data = b"hello"
+        good = hashlib.sha256(data).hexdigest()
+        with tempfile.TemporaryDirectory() as d:
+            dest = os.path.join(d, "x.bin")
+            with mock.patch.object(sc.urllib.request, "urlopen", return_value=FakeResp(data)):
+                sc.download_file("https://example.test/x", dest, expect_sha256=good)
+            with open(dest, "rb") as f:
+                self.assertEqual(f.read(), data)
+            with mock.patch.object(sc.urllib.request, "urlopen", return_value=FakeResp(data)):
+                with self.assertRaises(sc.AssetDigestError):
+                    sc.download_file("https://example.test/x", dest, expect_sha256="0" * 64)
+            self.assertFalse(os.path.exists(dest))
+
+    def test_pack_tzst_preserves_symlink_and_empty_dir(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "src")
+            os.makedirs(os.path.join(src, "empty"))
+            with open(os.path.join(src, "file.txt"), "wb") as f:
+                f.write(b"x")
+            os.symlink("file.txt", os.path.join(src, "link"))
+            out = os.path.join(d, "out.tzst")
+            sc._pack_tzst_tree(src, out)
+            with open(out, "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as zr:
+                with tarfile.open(fileobj=zr, mode="r|") as tar:
+                    members = {m.name: m for m in tar}
+            self.assertIn("empty", members)
+            self.assertEqual(members["empty"].type, tarfile.DIRTYPE)
+            self.assertEqual(members["link"].type, tarfile.SYMTYPE)
+            self.assertEqual(members["link"].linkname, "file.txt")
+
+    def test_select_nightly_assets_is_deterministic_on_same_timestamp(self):
+        ts = "2026-12-31T00:00:00Z"
+        assets = [
+            {"name": "box64-0.4.4-a.tzst", "created_at": ts},
+            {"name": "box64-0.4.5-z.tzst", "created_at": ts},
+            {"name": "box64-0.4.5-a.tzst", "created_at": ts},
+            {"name": "box64-0.4.5-b.tzst", "created_at": ts},
+        ]
+        keep, remove = sc.select_nightly_assets(assets, keep=3)
+        self.assertEqual([a["name"] for a in keep],
+                         ["box64-0.4.5-z.tzst", "box64-0.4.5-b.tzst", "box64-0.4.5-a.tzst"])
+        self.assertEqual([a["name"] for a in remove], ["box64-0.4.4-a.tzst"])
+
+    def test_parse_cli_args_rejects_typos(self):
+        self.assertEqual(sc.parse_cli_args([]), "all")
+        self.assertEqual(sc.parse_cli_args(["index"]), "index")
+        self.assertEqual(sc.parse_cli_args(["--rehash-missing"]), "all")
+        with self.assertRaises(SystemExit):
+            sc.parse_cli_args(["onw"])
+        with self.assertRaises(SystemExit):
+            sc.parse_cli_args(["--rehsh-missing"])
+        with self.assertRaises(SystemExit):
+            sc.parse_cli_args(["own", "winnative"])
 
 
 if __name__ == "__main__":

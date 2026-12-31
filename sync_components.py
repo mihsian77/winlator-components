@@ -13,6 +13,8 @@ import tarfile
 import zstandard as zstd
 import lzma
 import shutil
+import stat
+import tempfile
 import urllib.request
 import urllib.error
 import urllib.parse
@@ -32,6 +34,8 @@ APP_ID_FROM_UTF16 = "com.winlator".encode("utf-16-le")
 APP_ID_TO_UTF16 = "com.moon.win".encode("utf-16-le")
 # 缺 digest 的资产默认只告警；显式加 --rehash-missing 才下载整包补算
 REHASH_MISSING = "--rehash-missing" in sys.argv
+VALID_MODES = {"all", "own", "wcphub", "winnative", "index", "none"}
+VALID_FLAGS = {"--rehash-missing"}
 
 def api_get(url, retries=3):
     # 上游偶发 502/504，一次超时不该把整轮同步打挂
@@ -52,6 +56,42 @@ def api_get(url, retries=3):
                 time.sleep(wait)
     raise last
 
+def api_get_paginated(url):
+    """按 GitHub 默认 100 条一页拉全量列表，避免 Release 超过一页后漏数据。"""
+    sep = "&" if "?" in url else "?"
+    page = 1
+    out = []
+    while True:
+        batch = api_get(f"{url}{sep}per_page=100&page={page}")
+        if not isinstance(batch, list):
+            raise RuntimeError(f"分页接口返回的不是数组: {url}")
+        out.extend(batch)
+        if len(batch) < 100:
+            return out
+        page += 1
+
+
+ASSET_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$")
+
+
+def safe_asset_name(name):
+    """资产名会直接进本地路径和下载 URL，只允许保守的 ASCII 文件名。"""
+    return (isinstance(name, str) and bool(ASSET_NAME_RE.match(name))
+            and ".." not in name)
+
+
+def asset_sha256(asset):
+    """取 GitHub API 给出的 sha256 digest；缺失返回 None。"""
+    digest = (asset.get("digest") or "").strip()
+    if digest.startswith("sha256:") and len(digest) == 7 + 64:
+        return digest[7:].lower()
+    return None
+
+
+class AssetDigestError(RuntimeError):
+    pass
+
+
 def sha256_of_asset(asset):
     """兜底：资产缺 GitHub digest 时下载整包算 sha256。只有 --rehash-missing 会走到。"""
     req = urllib.request.Request(asset['url'])
@@ -67,17 +107,33 @@ def sha256_of_asset(asset):
             h.update(chunk)
     return h.hexdigest()
 
-def download_file(url, dest, retries=3):
+def download_file(url, dest, retries=3, expect_sha256=None):
     last = None
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url)
             if TOKEN:
                 req.add_header("Authorization", f"token {TOKEN}")
+            h = hashlib.sha256()
             with urllib.request.urlopen(req, timeout=60) as resp:
                 with open(dest, 'wb') as f:
-                    f.write(resp.read())
+                    while True:
+                        chunk = resp.read(1 << 20)
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                        h.update(chunk)
+            if expect_sha256 and h.hexdigest().lower() != expect_sha256.lower():
+                try:
+                    os.remove(dest)
+                except OSError:
+                    pass
+                raise AssetDigestError(
+                    f"sha256 mismatch for {os.path.basename(dest)}: "
+                    f"expected {expect_sha256.lower()}, got {h.hexdigest().lower()}")
             return
+        except AssetDigestError:
+            raise
         except Exception as e:
             last = e
             if attempt < retries - 1:
@@ -168,16 +224,36 @@ def _prepare_extracted_wcp(tmpdir):
         os.remove(profile_path)
     return patch_app_id_tree(tmpdir)
 
+def _tar_add_tree(tar, root, arc_prefix=""):
+    """按 lstat 打包，保留符号链接和空目录（tar.add 默认会解引用软链）。"""
+    for name in sorted(os.listdir(root)):
+        path = os.path.join(root, name)
+        arcname = f"{arc_prefix}/{name}" if arc_prefix else name
+        st = os.lstat(path)
+        if stat.S_ISLNK(st.st_mode):
+            info = tarfile.TarInfo(arcname)
+            info.type = tarfile.SYMTYPE
+            info.linkname = os.readlink(path)
+            info.mode = st.st_mode & 0o7777
+            info.mtime = int(st.st_mtime)
+            tar.addfile(info)
+        elif stat.S_ISDIR(st.st_mode):
+            info = tarfile.TarInfo(arcname)
+            info.type = tarfile.DIRTYPE
+            info.mode = st.st_mode & 0o7777
+            info.mtime = int(st.st_mtime)
+            tar.addfile(info)
+            _tar_add_tree(tar, path, arcname)
+        elif stat.S_ISREG(st.st_mode):
+            tar.add(path, arcname=arcname, recursive=False)
+
+
 def _pack_tzst_tree(tmpdir, tzst_path):
     with open(tzst_path, 'wb') as f:
         cctx = zstd.ZstdCompressor(level=3)
         with cctx.stream_writer(f) as compressor:
             with tarfile.open(fileobj=compressor, mode='w') as tar:
-                for root, dirs, files in os.walk(tmpdir):
-                    for file in files:
-                        file_path = os.path.join(root, file)
-                        arcname = os.path.relpath(file_path, tmpdir)
-                        tar.add(file_path, arcname=arcname)
+                _tar_add_tree(tar, tmpdir)
 
 def convert_zstd_wcp_to_tzst(wcp_path, tzst_path):
     """WCPHub 的 wcp (zstd) → tzst"""
@@ -242,40 +318,49 @@ def sync_wcphub():
         try:
             data = api_get(f"https://api.github.com/repos/{WCPHUB_REPO}/releases/tags/{tag}")
             existing = get_existing_files(target_release)
-            
-            for asset in data.get('assets', []):
-                wcp_name = asset['name']
-                if not wcp_name.endswith('.wcp'):
-                    continue
-                
-                tzst_name = wcp_name.replace('.wcp', '.tzst')
-                if tzst_name in existing:
-                    continue  # 已经存在
-                
-                # 下载并转换
-                wcp_path = f"/tmp/{wcp_name}"
-                tzst_path = f"/tmp/{tzst_name}"
-                download_file(asset['browser_download_url'], wcp_path)
-                
-                if fmt == "zstd":
-                    convert_zstd_wcp_to_tzst(wcp_path, tzst_path)
-                
-                # 上传到我们的 release
-                subprocess.run([
-                    "gh", "release", "upload", target_release,
-                    tzst_path, "--repo", OUR_REPO, "--clobber"
-                ], env={**os.environ, "GH_TOKEN": TOKEN}, check=True)
-                
-                downloaded += 1
-                uploaded += 1
-                print(f"    + {tzst_name}")
-                
-                # 清理
-                os.remove(wcp_path)
-                os.remove(tzst_path)
         except Exception as e:
             print(f"    Error: {e}")
             failures.append(f"{tag}: {e}")
+            continue
+
+        for asset in data.get('assets', []):
+            wcp_name = asset.get('name', '')
+            if not wcp_name.endswith('.wcp'):
+                continue
+            if not safe_asset_name(wcp_name):
+                print(f"    ! 跳过不安全资产名: {wcp_name!r}")
+                failures.append(f"{tag}: unsafe asset name {wcp_name!r}")
+                continue
+
+            tzst_name = wcp_name[:-4] + '.tzst'
+            if tzst_name in existing:
+                continue  # 已经存在
+
+            try:
+                expected = asset_sha256(asset)
+                if not expected:
+                    raise RuntimeError("上游资产缺少 sha256 digest，拒绝同步")
+                with tempfile.TemporaryDirectory(prefix="wcphub-") as tmpdir:
+                    wcp_path = os.path.join(tmpdir, wcp_name)
+                    tzst_path = os.path.join(tmpdir, tzst_name)
+                    download_file(asset['browser_download_url'], wcp_path,
+                                  expect_sha256=expected)
+                    if fmt == "zstd":
+                        convert_zstd_wcp_to_tzst(wcp_path, tzst_path)
+                    # 稳定分类不能用 --clobber 覆盖已发布资产；同名资产应换版本号。
+                    subprocess.run([
+                        "gh", "release", "upload", target_release,
+                        tzst_path, "--repo", OUR_REPO
+                    ], env={**os.environ, "GH_TOKEN": TOKEN}, check=True)
+            except Exception as e:
+                print(f"    Error: {wcp_name}: {e}")
+                failures.append(f"{tag}/{wcp_name}: {e}")
+                continue
+
+            existing.add(tzst_name)
+            downloaded += 1
+            uploaded += 1
+            print(f"    + {tzst_name}")
     
     print(f"  Downloaded: {downloaded}, Uploaded: {uploaded}")
     if failures:
@@ -301,9 +386,11 @@ def sync_winnative():
 
     downloaded = 0
     uploaded = 0
+    failures = []
 
     try:
-        releases = api_get(f"https://api.github.com/repos/{WINNATIVE_REPO}/releases?per_page=100")
+        releases = api_get_paginated(
+            f"https://api.github.com/repos/{WINNATIVE_REPO}/releases")
     except Exception as e:
         print(f"  Error fetching releases: {e}")
         raise
@@ -325,39 +412,51 @@ def sync_winnative():
         existing = get_existing_files(target)
         
         for asset in release.get('assets', []):
-            wcp_name = asset['name']
+            wcp_name = asset.get('name', '')
             if not wcp_name.endswith('.wcp'):
                 continue
-            
-            tzst_name = wcp_name.replace('.wcp', '.tzst')
+            if not safe_asset_name(wcp_name):
+                print(f"    ! 跳过不安全资产名: {wcp_name!r}")
+                failures.append(f"{tag}: unsafe asset name {wcp_name!r}")
+                continue
+
+            tzst_name = wcp_name[:-4] + '.tzst'
             if tzst_name in existing:
                 continue
-            
-            # 下载并转换
-            wcp_path = f"/tmp/{wcp_name}"
-            tzst_path = f"/tmp/{tzst_name}"
-            download_file(asset['browser_download_url'], wcp_path)
-            
-            # WinNative 是 XZ 格式
-            convert_xz_wcp_to_tzst(wcp_path, tzst_path)
-            
-            # 上传到我们的 release（release id 走 api_get，上传用带失败校验的 curl）
-            # 先获取 release ID
-            release_id = api_get(
-                f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{target}")['id']
-            
-            # 上传 asset
-            upload_url = f"https://uploads.github.com/repos/{OUR_REPO}/releases/{release_id}/assets?name={tzst_name}"
-            upload_asset_curl(upload_url, tzst_path)
-            
+
+            try:
+                expected = asset_sha256(asset)
+                if not expected:
+                    raise RuntimeError("上游资产缺少 sha256 digest，拒绝同步")
+                with tempfile.TemporaryDirectory(prefix="winnative-") as tmpdir:
+                    wcp_path = os.path.join(tmpdir, wcp_name)
+                    tzst_path = os.path.join(tmpdir, tzst_name)
+                    download_file(asset['browser_download_url'], wcp_path,
+                                  expect_sha256=expected)
+                    # WinNative 是 XZ 格式
+                    convert_xz_wcp_to_tzst(wcp_path, tzst_path)
+
+                    # 上传到我们的 release（release id 走 api_get，上传用带失败校验的 curl）
+                    release_id = api_get(
+                        f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{target}")['id']
+                    upload_url = (
+                        f"https://uploads.github.com/repos/{OUR_REPO}/releases/"
+                        f"{release_id}/assets?name={urllib.parse.quote(tzst_name)}")
+                    upload_asset_curl(upload_url, tzst_path)
+            except Exception as e:
+                print(f"    Error: {wcp_name}: {e}")
+                failures.append(f"{tag}/{wcp_name}: {e}")
+                continue
+
+            existing.add(tzst_name)
             downloaded += 1
             uploaded += 1
             print(f"    + {tzst_name}")
-            
-            os.remove(wcp_path)
-            os.remove(tzst_path)
-    
+
     print(f"  Downloaded: {downloaded}, Uploaded: {uploaded}")
+    if failures:
+        raise RuntimeError(
+            f"WinNative 同步失败 {len(failures)} 项: {'; '.join(failures[:3])}")
     return uploaded
 
 
@@ -381,6 +480,12 @@ def canonical_own_asset(filename):
     m = re.match(r'^wowbox64-v?([0-9][0-9a-z.\-]*)\.tzst$', lower)
     if m:
         return "wowbox64", "wowbox64-" + m.group(1) + ".tzst"
+    # 新规范：fex-<version>-<variant>[-<build>].tzst；旧顺序继续兼容读取。
+    m = re.match(r'^fex-([0-9][0-9.]*)-(arm64ec|wow64)(?:-(wl\d+))?\.tzst$', lower)
+    if m:
+        version, variant, build = m.groups()
+        suffix = "-" + build if build else ""
+        return "fex", f"fex-{version}-{variant}{suffix}.tzst"
     m = re.match(r'^fex-(arm64ec|wow64)-([0-9][0-9.]*)(?:-(wl\d+))?\.tzst$', lower)
     if m:
         variant, version, build = m.groups()
@@ -429,17 +534,26 @@ def sync_own():
     for repo, label in OWN_REPOS:
         print(f"  Checking {label} ({repo})...")
         try:
-            releases = api_get(
-                f"https://api.github.com/repos/{repo}/releases?per_page=100")
+            releases = api_get_paginated(
+                f"https://api.github.com/repos/{repo}/releases")
         except Exception as e:
             print(f"    Error fetching releases: {e}")
             failures.append(f"{repo}: {e}")
             continue
 
+        unmatched = []
         for release in reversed(releases):
             for asset in release.get("assets", []):
-                info = canonical_own_asset(asset.get("name", ""))
+                raw_name = asset.get("name", "")
+                if not raw_name.lower().endswith(".tzst"):
+                    continue
+                if not safe_asset_name(raw_name):
+                    print(f"    ! 跳过不安全资产名: {raw_name!r}")
+                    failures.append(f"{repo}: unsafe asset name {raw_name!r}")
+                    continue
+                info = canonical_own_asset(raw_name)
                 if info is None:
+                    unmatched.append(raw_name)
                     continue
                 target, canonical = info
                 try:
@@ -448,26 +562,44 @@ def sync_own():
                     release_id, existing = release_cache[target]
                     if canonical in existing:
                         continue
-                    tmp_path = f"/tmp/own-{asset['name']}"
-                    download_file(asset["browser_download_url"], tmp_path)
-                    upload_url = (
-                        f"https://uploads.github.com/repos/{OUR_REPO}/releases/"
-                        f"{release_id}/assets?name={urllib.parse.quote(canonical)}")
-                    upload_asset_curl(upload_url, tmp_path)
+                    expected = asset_sha256(asset)
+                    if not expected:
+                        raise RuntimeError("上游资产缺少 sha256 digest，拒绝同步")
+                    with tempfile.TemporaryDirectory(prefix="own-") as tmpdir:
+                        tmp_path = os.path.join(tmpdir, raw_name)
+                        download_file(asset["browser_download_url"], tmp_path,
+                                      expect_sha256=expected)
+                        upload_url = (
+                            f"https://uploads.github.com/repos/{OUR_REPO}/releases/"
+                            f"{release_id}/assets?name={urllib.parse.quote(canonical)}")
+                        upload_asset_curl(upload_url, tmp_path)
                     existing.add(canonical)
                     downloaded += 1
                     uploaded += 1
                     print(f"    + {target}/{canonical}")
-                    os.remove(tmp_path)
                 except Exception as e:
                     print(f"    Error: {target}/{canonical}: {e}")
-                    failures.append(f"{repo}:{asset.get('name')}: {e}")
+                    failures.append(f"{repo}:{raw_name}: {e}")
+        if unmatched:
+            shown = ", ".join(unmatched[:5]) + (" …" if len(unmatched) > 5 else "")
+            print(f"  WARN {repo}: {len(unmatched)} 个 .tzst 资产命名未识别，已跳过: {shown}")
 
     print(f"  Downloaded: {downloaded}, Uploaded: {uploaded}")
     if failures:
         raise RuntimeError(
             f"自有组件同步失败 {len(failures)} 项: {'; '.join(failures[:3])}")
     return uploaded
+
+
+def nightly_sort_key(asset):
+    """时间相同的批量上传用版本段和文件名兜底，避免保留/删除集合不稳定。"""
+    return (upload_time_of(asset), parse_version_tuple(asset.get('name', '')),
+            asset.get('name', ''))
+
+
+def select_nightly_assets(assets, keep=NIGHTLY_KEEP):
+    ordered = sorted(assets, key=nightly_sort_key, reverse=True)
+    return ordered[:keep], ordered[keep:]
 
 
 def prune_nightly():
@@ -483,8 +615,9 @@ def prune_nightly():
             failures.append(f"{target}: {e}")
             continue
 
-        assets = sorted(data.get('assets', []), key=lambda a: a['created_at'], reverse=True)
-        for asset in assets[NIGHTLY_KEEP:]:
+        keep, remove = select_nightly_assets(data.get('assets', []))
+        print(f"  {target}: keep={[a['name'] for a in keep]}")
+        for asset in remove:
             code = subprocess.run([
                 "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
                 "-X", "DELETE",
@@ -604,13 +737,18 @@ def build_catalog(release, files, digest_of, assets):
     return {"schema": 2, "category": release, "entries": entries}
 
 
+NON_COMPONENT_RELEASE_PREFIXES = ("input-controls-",)
+
+
 def list_component_releases():
     """从本仓 releases API 拿分类名（tag_name），不手写分类清单。
 
-    input_controls 没有 release，自然不在列表里；draft 不处理。
+    input_controls 的独立发布不是组件分类；draft 不处理。
     """
-    data = api_get(f"https://api.github.com/repos/{OUR_REPO}/releases?per_page=100")
-    return sorted(r['tag_name'] for r in data if not r.get('draft'))
+    data = api_get_paginated(f"https://api.github.com/repos/{OUR_REPO}/releases")
+    return sorted(r['tag_name'] for r in data
+                  if not r.get('draft')
+                  and not r['tag_name'].startswith(NON_COMPONENT_RELEASE_PREFIXES))
 
 
 def update_index():
@@ -631,6 +769,10 @@ def update_index():
             if not assets:
                 print(f"  ! {release}: 资产列表为空，跳过本分类（保留现有清单）")
                 continue
+            bad_names = [a.get('name', '') for a in assets
+                         if not safe_asset_name(a.get('name', ''))]
+            if bad_names:
+                raise RuntimeError(f"资产名不安全: {bad_names[:3]!r}")
             digest_of = {}
             for a in assets:
                 d = a.get('digest') or ''
@@ -725,10 +867,22 @@ def update_index():
     if failed:
         raise RuntimeError(f"索引更新失败 {len(failed)} 个分类: {'; '.join(failed[:3])}")
 
+def parse_cli_args(argv):
+    unknown_flags = sorted({a for a in argv
+                            if a.startswith("--") and a not in VALID_FLAGS})
+    if unknown_flags:
+        raise SystemExit(f"未知选项: {', '.join(unknown_flags)}")
+    modes = [a for a in argv if not a.startswith("--")]
+    if len(modes) > 1:
+        raise SystemExit(f"只能指定一个模式: {' '.join(modes)}")
+    mode = modes[0] if modes else "all"
+    if mode not in VALID_MODES:
+        raise SystemExit(f"未知模式: {mode}（可用: {', '.join(sorted(VALID_MODES))}）")
+    return mode
+
+
 def main():
-    # --rehash-missing 这类开关不算 mode，别被当成分类名
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    mode = args[0] if args else "all"
+    mode = parse_cli_args(sys.argv[1:])
     
     total = 0
     errors = []
