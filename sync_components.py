@@ -14,6 +14,8 @@ import zstandard as zstd
 import lzma
 import shutil
 import urllib.request
+import urllib.error
+import urllib.parse
 import subprocess
 import sys
 import time
@@ -359,6 +361,115 @@ def sync_winnative():
     return uploaded
 
 
+# 自有构建仓：Box64 / WOWBox64 / FEX。产物已经是 .tzst，只做规范命名后搬进组件仓。
+OWN_REPOS = (
+    ("mihsian77/box64", "box64 / WOWBox64"),
+    ("mihsian77/FEX", "FEX"),
+)
+
+
+def canonical_own_asset(filename):
+    """返回 (目标分类, 规范资产名)；不是可识别的自有资产返回 None。"""
+    if not isinstance(filename, str):
+        return None
+    lower = filename.lower()
+    if not lower.endswith(".tzst"):
+        return None
+    m = re.match(r'^box64-v?([0-9][0-9a-z.\-]*)\.tzst$', lower)
+    if m:
+        return "box64", "box64-" + m.group(1) + ".tzst"
+    m = re.match(r'^wowbox64-v?([0-9][0-9a-z.\-]*)\.tzst$', lower)
+    if m:
+        return "wowbox64", "wowbox64-" + m.group(1) + ".tzst"
+    m = re.match(r'^fex-(arm64ec|wow64)-([0-9][0-9.]*)(?:-(wl\d+))?\.tzst$', lower)
+    if m:
+        variant, version, build = m.groups()
+        suffix = "-" + build if build else ""
+        return "fex", f"fex-{version}-{variant}{suffix}.tzst"
+    return None
+
+
+def get_or_create_release(tag):
+    """返回 (release_id, 已存在资产名集合)；分类 release 不存在时创建。"""
+    url = f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{tag}"
+    headers = {"X-GitHub-Api-Version": "2022-11-28"}
+    if TOKEN:
+        headers["Authorization"] = f"token {TOKEN}"
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read())
+            return data["id"], {a["name"] for a in data.get("assets", [])}
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+    payload = json.dumps({
+        "tag_name": tag,
+        "name": tag,
+        "body": "自动同步的自有组件分类",
+        "draft": False,
+        "prerelease": False,
+    }).encode()
+    headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{OUR_REPO}/releases",
+        data=payload, method="POST", headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read())["id"], set()
+
+
+def sync_own():
+    """同步自有 box64 / FEX 仓的稳定 Release。"""
+    print("=== Syncing self-hosted Box64 / FEX ===")
+    downloaded = 0
+    uploaded = 0
+    failures = []
+    release_cache = {}
+
+    for repo, label in OWN_REPOS:
+        print(f"  Checking {label} ({repo})...")
+        try:
+            releases = api_get(
+                f"https://api.github.com/repos/{repo}/releases?per_page=100")
+        except Exception as e:
+            print(f"    Error fetching releases: {e}")
+            failures.append(f"{repo}: {e}")
+            continue
+
+        for release in reversed(releases):
+            for asset in release.get("assets", []):
+                info = canonical_own_asset(asset.get("name", ""))
+                if info is None:
+                    continue
+                target, canonical = info
+                try:
+                    if target not in release_cache:
+                        release_cache[target] = get_or_create_release(target)
+                    release_id, existing = release_cache[target]
+                    if canonical in existing:
+                        continue
+                    tmp_path = f"/tmp/own-{asset['name']}"
+                    download_file(asset["browser_download_url"], tmp_path)
+                    upload_url = (
+                        f"https://uploads.github.com/repos/{OUR_REPO}/releases/"
+                        f"{release_id}/assets?name={urllib.parse.quote(canonical)}")
+                    upload_asset_curl(upload_url, tmp_path)
+                    existing.add(canonical)
+                    downloaded += 1
+                    uploaded += 1
+                    print(f"    + {target}/{canonical}")
+                    os.remove(tmp_path)
+                except Exception as e:
+                    print(f"    Error: {target}/{canonical}: {e}")
+                    failures.append(f"{repo}:{asset.get('name')}: {e}")
+
+    print(f"  Downloaded: {downloaded}, Uploaded: {uploaded}")
+    if failures:
+        raise RuntimeError(
+            f"自有组件同步失败 {len(failures)} 项: {'; '.join(failures[:3])}")
+    return uploaded
+
+
 def prune_nightly():
     """每夜版每天一个新包，旧的不删会一直堆在列表里，只保留最近几个"""
     print("=== Pruning nightly ===")
@@ -622,6 +733,13 @@ def main():
     total = 0
     errors = []
     
+    if mode in ["all", "own"]:
+        try:
+            total += sync_own()
+        except Exception as e:
+            print(f"  ! own sync failed: {e}")
+            errors.append("own")
+
     if mode in ["all", "wcphub"]:
         try:
             total += sync_wcphub()

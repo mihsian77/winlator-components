@@ -186,10 +186,64 @@ class AppIdPatchTest(unittest.TestCase):
             self.assertIn(b"com.moon.win", data)
 
 
+class OwnSyncTest(unittest.TestCase):
+    def test_canonical_own_asset(self):
+        self.assertEqual(sc.canonical_own_asset("box64-0.4.5-3-wl1.tzst"),
+                         ("box64", "box64-0.4.5-3-wl1.tzst"))
+        self.assertEqual(sc.canonical_own_asset("wowbox64-v0.4.5-3-wl1.tzst"),
+                         ("wowbox64", "wowbox64-0.4.5-3-wl1.tzst"))
+        self.assertEqual(sc.canonical_own_asset("fex-arm64ec-2612-wl2.tzst"),
+                         ("fex", "fex-2612-arm64ec-wl2.tzst"))
+        self.assertEqual(sc.canonical_own_asset("fex-wow64-2612-wl1.tzst"),
+                         ("fex", "fex-2612-wow64-wl1.tzst"))
+        self.assertIsNone(sc.canonical_own_asset("dxvk-3.2.1.tzst"))
+
+    def test_sync_own_uploads_canonical_names_and_skips_existing(self):
+        releases = {
+            "mihsian77/box64": [{"assets": [
+                {"name": "box64-0.4.5-3-wl1.tzst", "browser_download_url": "u-box64"},
+                {"name": "wowbox64-v0.4.5-3-wl1.tzst", "browser_download_url": "u-wow"},
+            ]}],
+            "mihsian77/FEX": [{"assets": [
+                {"name": "fex-arm64ec-2612-wl2.tzst", "browser_download_url": "u-fex-arm"},
+                {"name": "fex-wow64-2612-wl2.tzst", "browser_download_url": "u-fex-wow"},
+            ]}],
+        }
+        known = {"box64": {"box64-0.4.5-3-wl1.tzst"}}
+
+        def fake_api_get(url):
+            for repo, items in releases.items():
+                if url == f"https://api.github.com/repos/{repo}/releases?per_page=100":
+                    return items
+            raise AssertionError(url)
+
+        def fake_release(tag):
+            return 7, known.setdefault(tag, set())
+
+        uploads = []
+        def fake_download(url, dest):
+            with open(dest, "w") as f:
+                f.write(url)
+
+        def fake_upload(upload_url, path):
+            with open(path) as f:
+                uploads.append((upload_url.split("/releases/")[1], f.read()))
+            return {"id": 1}
+
+        with mock.patch.object(sc, "api_get", side_effect=fake_api_get),              mock.patch.object(sc, "get_or_create_release", side_effect=fake_release),              mock.patch.object(sc, "download_file", side_effect=fake_download),              mock.patch.object(sc, "upload_asset_curl", side_effect=fake_upload):
+            self.assertEqual(sc.sync_own(), 3)
+        names = sorted(u.split("?name=")[1] for u, _ in uploads)
+        self.assertEqual(names, [
+            "fex-2612-arm64ec-wl2.tzst",
+            "fex-2612-wow64-wl2.tzst",
+            "wowbox64-0.4.5-3-wl1.tzst",
+        ])
+
+
 class SyncWorkflowTest(unittest.TestCase):
     def test_sync_workflows_refresh_moonlator_catalog(self):
         root = os.path.join(os.path.dirname(__file__), "..", ".github", "workflows")
-        for name in ("sync-wcphub.yml", "sync-winnative.yml"):
+        for name in ("sync-wcphub.yml", "sync-winnative.yml", "sync-own.yml"):
             with open(os.path.join(root, name), encoding="utf-8") as f:
                 text = f.read()
             self.assertIn("tools/gen_moonlator_catalog.py", text, name)
