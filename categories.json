@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "reserved_dirs": [
+    "docs",
+    "tools",
+    "tests",
+    ".github",
+    "input_controls",
+    "moonlator",
+    "__pycache__"
+  ],
+  "own_repos": [
+    {"repo": "mihsian77/box64", "label": "box64 / WOWBox64"},
+    {"repo": "mihsian77/FEX", "label": "FEX"}
+  ],
+  "categories": {
+    "dxvk": {
+      "kind": "stable",
+      "source": {
+        "type": "wcphub",
+        "repo": "Arihany/WinlatorWCPHub",
+        "format": "zstd",
+        "tags": [
+          "DXVK",
+          "DXVK-ARM64EC",
+          "DXVK-GPLASYNC",
+          "DXVK-GPLASYNC-ARM64EC",
+          "DXVK-SAREK-ASYNC",
+          "DXVK-SAREK-ASYNC-ARM64EC"
+        ]
+      },
+      "retention": {"policy": "stable", "keep": 3},
+      "moonlator": {"type": "DXVK", "channel": "stable"},
+      "catalog": {
+        "author": "doitsujin/dxvk",
+        "license": "Zlib",
+        "gpuTargets": ["all"],
+        "description": "Direct3D 9/10/11 转 Vulkan 层"
+      }
+    },
+    "vkd3d": {
+      "kind": "stable",
+      "source": {
+        "type": "wcphub",
+        "repo": "Arihany/WinlatorWCPHub",
+        "format": "zstd",
+        "tags": ["VKD3D-PROTON", "VKD3D-PROTON-ARM64EC"]
+      },
+      "retention": {"policy": "stable", "keep": 3},
+      "moonlator": {"type": "VKD3D", "channel": "stable"},
+      "catalog": {
+        "author": "HansKristian-Work/vkd3d-proton",
+        "license": "LGPL-2.1+",
+        "gpuTargets": ["all"],
+        "description": "Direct3D 12 转 Vulkan 层"
+      }
+    },
+    "vkd3d-nightly": {
+      "kind": "nightly",
+      "source": {
+        "type": "winnative",
+        "repo": "nicholasx417/WinNative-Components",
+        "tag_prefix": "vkd3d-nightly"
+      },
+      "retention": {"policy": "nightly", "keep": 3},
+      "moonlator": {"type": "VKD3D", "channel": "prerelease"},
+      "catalog": {
+        "author": "HansKristian-Work/vkd3d-proton",
+        "license": "LGPL-2.1+",
+        "gpuTargets": ["all"],
+        "description": "Direct3D 12 转 Vulkan 层（每夜版）"
+      }
+    },
+    "d7vk": {
+      "kind": "stable",
+      "source": {"type": "manual"},
+      "retention": {"policy": "stable", "keep": 3},
+      "moonlator": {"type": "D7VK", "channel": "stable"},
+      "catalog": {
+        "author": "",
+        "license": "",
+        "gpuTargets": ["all"],
+        "description": "Direct3D 7 转 Vulkan 层"
+      }
+    },
+    "d7vk-nightly": {
+      "kind": "nightly",
+      "source": {
+        "type": "winnative",
+        "repo": "nicholasx417/WinNative-Components",
+        "tag_prefix": "d7vk-nightly"
+      },
+      "retention": {"policy": "nightly", "keep": 3},
+      "moonlator": {"type": "D7VK", "channel": "prerelease"},
+      "catalog": {
+        "author": "",
+        "license": "",
+        "gpuTargets": ["all"],
+        "description": "Direct3D 7 转 Vulkan 层（每夜版）"
+      }
+    },
+    "box64": {
+      "kind": "stable",
+      "source": {"type": "own", "repo": "mihsian77/box64"},
+      "retention": {"policy": "stable", "keep": 3},
+      "catalog": {
+        "author": "ptitSeb/box64",
+        "license": "MIT",
+        "gpuTargets": ["all"],
+        "description": "x86_64 指令翻译层"
+      }
+    },
+    "box64-nightly": {
+      "kind": "nightly",
+      "source": {
+        "type": "winnative",
+        "repo": "nicholasx417/WinNative-Components",
+        "tag_prefix": "box64-nightly"
+      },
+      "retention": {"policy": "nightly", "keep": 3},
+      "catalog": {
+        "author": "ptitSeb/box64",
+        "license": "MIT",
+        "gpuTargets": ["all"],
+        "description": "x86_64 指令翻译层（每夜版）"
+      }
+    },
+    "wowbox64": {
+      "kind": "stable",
+      "source": {"type": "own", "repo": "mihsian77/box64"},
+      "retention": {"policy": "stable", "keep": 3},
+      "catalog": {
+        "author": "",
+        "license": "",
+        "gpuTargets": ["all"],
+        "description": "WOW64 兼容 DLL（box64 配套）"
+      }
+    },
+    "fex": {
+      "kind": "stable",
+      "source": {"type": "own", "repo": "mihsian77/FEX"},
+      "retention": {"policy": "stable", "keep": 3},
+      "catalog": {
+        "author": "",
+        "license": "",
+        "gpuTargets": ["all"],
+        "description": "x86/x86_64 二进制翻译层（ARM64EC / WOW64 变体）"
+      }
+    },
+    "turnip": {
+      "kind": "stable",
+      "source": {"type": "manual"},
+      "retention": {"policy": "stable", "keep": 3},
+      "catalog": {
+        "author": "Mesa freedreno",
+        "license": "MIT",
+        "gpuTargets": ["adreno"],
+        "description": "Adreno Vulkan 驱动"
+      }
+    },
+    "wined3d": {
+      "kind": "stable",
+      "source": {"type": "manual"},
+      "retention": {"policy": "stable", "keep": 3},
+      "catalog": {
+        "author": "Wine 项目",
+        "license": "LGPL-2.1+",
+        "gpuTargets": ["all"],
+        "description": "Wine 内置 D3D 实现（D3D→OpenGL）"
+      }
+    },
+    "d8vk": {
+      "kind": "stable",
+      "source": {"type": "manual"},
+      "retention": {"policy": "stable", "keep": 3},
+      "catalog": {
+        "author": "",
+        "license": "",
+        "gpuTargets": ["all"],
+        "description": "Direct3D 8 转 Vulkan 层"
+      }
+    },
+    "soundfont": {
+      "kind": "stable",
+      "source": {"type": "manual"},
+      "retention": {"policy": "stable", "keep": 3},
+      "catalog": {
+        "author": "",
+        "license": "",
+        "gpuTargets": ["all"],
+        "description": "MIDI 音色库"
+      }
+    }
+  }
+}

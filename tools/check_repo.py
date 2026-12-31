@@ -16,9 +16,14 @@ import sys
 import urllib.parse
 import urllib.request
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+from component_config import category_names, is_dev_asset, load_config
+
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 SHA_LINE = re.compile(r"^([0-9a-f]{64})  (.+)$")
-RESERVED_DIRS = {"docs", "tools", "tests", ".github", "input_controls", "moonlator", "__pycache__"}
+DEFAULT_RESERVED_DIRS = {"docs", "tools", "tests", ".github", "input_controls", "moonlator", "__pycache__"}
 REQUIRED = ["index.txt", "sha256.txt", "meta.json", "catalog.json"]
 OUR_REPO = "mihsian77/winlator-components"
 NON_COMPONENT_RELEASE_PREFIXES = ("input-controls-",)
@@ -53,7 +58,7 @@ def check_release(root, name, errors, warnings):
     dups = sorted({x for x in idx if idx.count(x) > 1})
     if dups:
         errors.append(f"{name}/index.txt: 重复条目 {dups[:3]}")
-    dev = [x for x in idx if "-dev" in x]
+    dev = [x for x in idx if is_dev_asset(x)]
     if dev:
         errors.append(f"{name}/index.txt: 含 -dev 自编包 {dev[:3]}")
 
@@ -232,9 +237,15 @@ def check_moonlator(root, errors):
 
 
 def find_release_dirs(root):
+    reserved = DEFAULT_RESERVED_DIRS
+    if os.path.isfile(os.path.join(root, "categories.json")):
+        try:
+            reserved = set(load_config(root).get("reserved_dirs", DEFAULT_RESERVED_DIRS))
+        except Exception:
+            pass
     names = []
     for name in sorted(os.listdir(root)):
-        if name.startswith(".") or name in RESERVED_DIRS:
+        if name.startswith(".") or name in reserved:
             continue
         d = os.path.join(root, name)
         if not os.path.isdir(d):
@@ -277,7 +288,7 @@ def check_online(root, releases, errors, warnings):
         dangling = sorted(set(idx) - set(by_name))
         if dangling:
             errors.append(f"online: {name}/index.txt 引用了远端不存在的资产 {dangling[:5]}")
-        non_dev = {n for n in by_name if "-dev" not in n}
+        non_dev = {n for n in by_name if not is_dev_asset(n)}
         omitted = sorted(non_dev - set(idx))
         if omitted:
             errors.append(f"online: {name}/index.txt 漏掉远端资产 {omitted[:5]}")
@@ -359,9 +370,23 @@ def main():
 
     errors = []
     warnings = []
+    config = None
+    if os.path.isfile(os.path.join(args.root, "categories.json")):
+        try:
+            config = load_config(args.root)
+        except Exception as e:
+            errors.append(f"categories.json 加载失败: {e}")
     releases = find_release_dirs(args.root)
     if not releases:
         errors.append("未找到任何 release 分类目录")
+    if config is not None:
+        configured = set(category_names(config))
+        unknown = sorted(set(releases) - configured)
+        if unknown:
+            errors.append(f"分类目录未在 categories.json 配置: {unknown[:5]}")
+        missing = sorted(configured - set(releases))
+        if missing:
+            warnings.append(f"categories.json 已配置但本地暂无分类目录: {missing[:5]}")
     for name in releases:
         check_release(args.root, name, errors, warnings)
     check_input_controls(args.root, errors, warnings)

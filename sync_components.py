@@ -22,11 +22,15 @@ import subprocess
 import sys
 import time
 
+from component_config import (
+    catalog_defaults, category_names, is_dev_asset, load_config, load_curated,
+    nightly_targets, own_repos, wcphub_sources, winnative_sources,
+)
+
 TOKEN = os.environ.get("TOKEN", "")
 OUR_REPO = "mihsian77/winlator-components"
 # 每夜版只保留最近几个，避免天天堆一个新包
 NIGHTLY_KEEP = 3
-NIGHTLY_TARGETS = ("vkd3d-nightly", "d7vk-nightly", "box64-nightly")
 # WinRunner 的 applicationId 与 com.winlator 同为 12 字节，可按原位置换；WCP 解包后要连
 # ELF 解释器路径和 Vulkan ICD JSON 里的 /data/data/com.winlator 一起改掉。
 APP_ID_FROM = b"com.winlator"
@@ -326,28 +330,17 @@ def get_existing_files(release_tag):
 def sync_wcphub():
     """同步 WCPHub (稳定版)"""
     print("=== Syncing WCPHub ===")
-    WCPHUB_REPO = "Arihany/WinlatorWCPHub"
-    
-    # 要同步的 release 标签
-    sync_map = {
-        "DXVK": ("dxvk", "zstd"),
-        "DXVK-ARM64EC": ("dxvk", "zstd"),
-        "DXVK-GPLASYNC": ("dxvk", "zstd"),
-        "DXVK-GPLASYNC-ARM64EC": ("dxvk", "zstd"),
-        "DXVK-SAREK-ASYNC": ("dxvk", "zstd"),
-        "DXVK-SAREK-ASYNC-ARM64EC": ("dxvk", "zstd"),
-        "VKD3D-PROTON": ("vkd3d", "zstd"),
-        "VKD3D-PROTON-ARM64EC": ("vkd3d", "zstd"),
-    }
+    # 来源与目标分类由 categories.json 统一维护
+    sources = wcphub_sources(load_config())
     
     downloaded = 0
     uploaded = 0
     failures = []
     
-    for tag, (target_release, fmt) in sync_map.items():
+    for tag, target_release, fmt, upstream_repo in sources:
         print(f"  Checking {tag}...")
         try:
-            data = api_get(f"https://api.github.com/repos/{WCPHUB_REPO}/releases/tags/{tag}")
+            data = api_get(f"https://api.github.com/repos/{upstream_repo}/releases/tags/{tag}")
             existing = get_existing_files(target_release)
         except Exception as e:
             print(f"    Error: {e}")
@@ -402,13 +395,15 @@ def sync_wcphub():
 def sync_winnative():
     """同步 WinNative (每夜版)"""
     print("=== Syncing WinNative ===")
-    WINNATIVE_REPO = "nicholasx417/WinNative-Components"
-    
-    # 上游用 <名字>-nightly-<commit> 命名，按最长前缀匹配。
-    # dxvk-nightly（普通）和 sarek 非 arm64ec 都停更在 2026-08，分类已撤：
-    # dxvk-nightly 的历史包并进了 dxvk；sarek 只剩 arm64ec 在更新，
-    # 那是 FEX + Proton-arm64ec 路线用的，我们 box64 路线用不上，不再同步。
-    sync_map = {name: name for name in NIGHTLY_TARGETS}
+    config = load_config()
+    sync_map = winnative_sources(config)
+    repos = {meta.get("source", {}).get("repo")
+             for meta in config["categories"].values()
+             if meta.get("source", {}).get("type") == "winnative"}
+    repos.discard(None)
+    if len(repos) != 1:
+        raise RuntimeError(f"WinNative 同步需要且只能配置一个上游仓库: {sorted(repos)}")
+    winnative_repo = next(iter(repos))
     prefixes = sorted(sync_map, key=len, reverse=True)
 
     downloaded = 0
@@ -417,7 +412,7 @@ def sync_winnative():
 
     try:
         releases = api_get_paginated(
-            f"https://api.github.com/repos/{WINNATIVE_REPO}/releases")
+            f"https://api.github.com/repos/{winnative_repo}/releases")
     except Exception as e:
         print(f"  Error fetching releases: {e}")
         raise
@@ -488,10 +483,6 @@ def sync_winnative():
 
 
 # 自有构建仓：Box64 / WOWBox64 / FEX。产物已经是 .tzst，只做规范命名后搬进组件仓。
-OWN_REPOS = (
-    ("mihsian77/box64", "box64 / WOWBox64"),
-    ("mihsian77/FEX", "FEX"),
-)
 
 
 def canonical_own_asset(filename):
@@ -558,7 +549,7 @@ def sync_own():
     failures = []
     release_cache = {}
 
-    for repo, label in OWN_REPOS:
+    for repo, label in own_repos(load_config()):
         print(f"  Checking {label} ({repo})...")
         try:
             releases = api_get_paginated(
@@ -634,7 +625,7 @@ def prune_nightly():
     print("=== Pruning nightly ===")
     deleted = 0
     failures = []
-    for target in NIGHTLY_TARGETS:
+    for target in nightly_targets(load_config()):
         try:
             data = api_get(f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{target}")
         except Exception as e:
@@ -667,40 +658,8 @@ def prune_nightly():
 # ==== catalog.json（schema v2）====
 # 旧三件套 index.txt / sha256.txt / meta.json 内容与格式一律不动，旧安装器照常读。
 # catalog.json 是纯新增的第四个文件，给新消费方提供结构化清单；删掉它也不影响旧链路。
-# 字段口径见 docs/SCHEMA.md。手工补充信息放仓库根 catalog_overrides.json，缺失时静默用默认值。
-
-CATALOG_DEFAULTS = {
-    "dxvk":          {"author": "doitsujin/dxvk", "license": "Zlib",
-                      "gpuTargets": ["all"], "description": "Direct3D 9/10/11 转 Vulkan 层"},
-    "vkd3d":         {"author": "HansKristian-Work/vkd3d-proton", "license": "LGPL-2.1+",
-                      "gpuTargets": ["all"], "description": "Direct3D 12 转 Vulkan 层"},
-    "box64":         {"author": "ptitSeb/box64", "license": "MIT",
-                      "gpuTargets": ["all"], "description": "x86_64 指令翻译层"},
-    "turnip":        {"author": "Mesa freedreno", "license": "MIT",
-                      "gpuTargets": ["adreno"], "description": "Adreno Vulkan 驱动"},
-    "wined3d":       {"author": "Wine 项目", "license": "LGPL-2.1+",
-                      "gpuTargets": ["all"], "description": "Wine 内置 D3D 实现（D3D→OpenGL）"},
-    "d7vk":          {"author": "", "license": "",  # 许可证未核实，先留空，不猜
-                      "gpuTargets": ["all"], "description": "Direct3D 7 转 Vulkan 层"},
-    "d8vk":          {"author": "", "license": "",
-                      "gpuTargets": ["all"], "description": "Direct3D 8 转 Vulkan 层"},
-    "soundfont":     {"author": "", "license": "",
-                      "gpuTargets": ["all"], "description": "MIDI 音色库"},
-    "vkd3d-nightly": {"author": "HansKristian-Work/vkd3d-proton", "license": "LGPL-2.1+",
-                      "gpuTargets": ["all"], "description": "Direct3D 12 转 Vulkan 层（每夜版）"},
-    "d7vk-nightly":  {"author": "", "license": "",
-                      "gpuTargets": ["all"], "description": "Direct3D 7 转 Vulkan 层（每夜版）"},
-    "box64-nightly": {"author": "ptitSeb/box64", "license": "MIT",
-                      "gpuTargets": ["all"], "description": "x86_64 指令翻译层（每夜版）"},
-}
-
-def load_curated():
-    """仓库根 catalog_overrides.json 的人工补充信息。没有就当空表，不报错。"""
-    try:
-        with open("catalog_overrides.json", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
+# 字段口径见 docs/SCHEMA.md。分类默认信息从 categories.json 读取，
+# 人工补充信息放仓库根 catalog_overrides.json，缺失时静默用默认值。
 
 def extract_version_name(filename):
     """从文件名里抠版本号，抠不到就留空字符串，不猜。"""
@@ -725,6 +684,7 @@ def build_catalog(release, files, digest_of, assets):
     md5 只认 catalog_overrides.json 里大写填好的值：GitHub asset digest 只有
     sha256，拿 md5 必须下载整包，不在这里偷偷下载。sha256 才是下载校验的权威值。
     """
+    config = load_config()
     overrides = load_curated()
     per_file = overrides.get(release, {})
     info_of = {a['name']: a for a in assets}
@@ -734,7 +694,7 @@ def build_catalog(release, files, digest_of, assets):
         created = a.get('created_at', '') or ''
         upload_time = upload_time_of(a)
         stem = fname.rsplit('.', 1)[0]
-        merged = dict(CATALOG_DEFAULTS.get(release, {}))
+        merged = catalog_defaults(config, release)
         merged.update(per_file.get(fname, {}))
         entries.append({
             "id": merged.get("id", stem.lower()),
@@ -782,8 +742,13 @@ def update_index():
     """更新所有 index.txt"""
     print("=== Updating index.txt ===")
     
-    # 分类清单从 releases API 发现，不写死固定列表
+    # 分类清单来自 categories.json；releases API 用于发现实际存在的标签并核对漂移。
+    config = load_config()
+    known = set(category_names(config))
     releases = list_component_releases()
+    unknown = sorted(set(releases) - known)
+    if unknown:
+        raise RuntimeError(f"远端存在未配置的分类 Release: {unknown[:5]}，请先补 categories.json")
     failed = []
     
     for release in releases:
@@ -814,7 +779,7 @@ def update_index():
 
             # 自编译产物统一带 -dev 后缀，只用于本机测试，不进公开列表。
             # build.yml 那边也会过滤一次，但每次每夜同步重写 index 会把它覆盖回来。
-            files = [f for f in files if '-dev' not in f]
+            files = [f for f in files if not is_dev_asset(f)]
 
             # 条目骤降只告警不阻断：上游偶尔批量下架旧版是合法的，拦下来反而误事。
             old_count = 0

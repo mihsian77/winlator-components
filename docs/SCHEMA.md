@@ -64,8 +64,8 @@
 ```
 
 按 `分类 -> 文件名` 定位，只写要覆盖的字段。脚本读不到该文件时静默用默认值，
-不影响出包。默认值（author/license/description/gpuTargets）见 sync_components.py
-的 CATALOG_DEFAULTS，license 为空串的条目表示未核实，禁止自行补猜。
+不影响出包。默认值（author/license/description/gpuTargets）见仓库根 `categories.json`
+各分类的 `catalog` 字段，license 为空串的条目表示未核实，禁止自行补猜。
 
 ## 生成端约束
 

@@ -15,20 +15,19 @@ import os
 import sys
 from urllib.parse import quote
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+from component_config import is_dev_asset, load_config, moonlator_releases
+
 OUR_REPO = "mihsian77/winlator-components"
-RELEASES = {
-    "dxvk": ("DXVK", "stable"),
-    "vkd3d": ("VKD3D", "stable"),
-    "vkd3d-nightly": ("VKD3D", "prerelease"),
-    "d7vk": ("D7VK", "stable"),
-    "d7vk-nightly": ("D7VK", "prerelease"),
-}
 
 
 def build_entries(root):
     entries = []
     seen = set()
-    for release, (content_type, channel) in RELEASES.items():
+    releases = moonlator_releases(load_config(root))
+    for release, (content_type, channel) in releases.items():
         path = os.path.join(root, release, "catalog.json")
         if not os.path.isfile(path):
             continue
@@ -37,7 +36,7 @@ def build_entries(root):
         for item in catalog.get("entries", []):
             filename = item.get("file", "")
             sha = item.get("sha256", "")
-            if not filename or "-dev" in filename:
+            if not filename or is_dev_asset(filename):
                 continue
             if not isinstance(sha, str) or len(sha) != 64:
                 continue
