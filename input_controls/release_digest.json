@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "release": "input-controls-v2",
+  "assets": {
+    "extended_validation_report.json": {
+      "size": 3996,
+      "sha256": "de4f118a52b94ba0f900ac60b9968e5036bde019289250c2d72a0bedc0ac1e71"
+    },
+    "index.txt": {
+      "size": 1061,
+      "sha256": "a3e3fb0669d1ca1901b89cdea018d4eb19d44025b0e117d54e660e80dda7aea2"
+    },
+    "manifest.json": {
+      "size": 35184,
+      "sha256": "a55ad75b30cfcb6099496c7bfcbb6b379165858be930383f298b7f434e31dbb6"
+    },
+    "pulse-input-pack-v2.2.zip": {
+      "size": 6608285,
+      "sha256": "4108487e2f8122c35168e6d2dac80036201e4a16d5b868a8ae6039756de36e06"
+    },
+    "validation_report.json": {
+      "size": 41789,
+      "sha256": "dd64f2878496073abc11b133bc298f097261f4bfdf76913987f466f0c44770e1"
+    }
+  }
+}

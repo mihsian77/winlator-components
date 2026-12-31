@@ -207,6 +207,30 @@ def check_input_controls(root, errors, warnings):
     for extra in ("sha256.txt", "meta.json", "catalog.json"):
         if os.path.exists(os.path.join(d, extra)):
             warnings.append(f"input_controls: 例外目录出现了 {extra}，请确认是否符合预期")
+    digest_path = os.path.join(d, "release_digest.json")
+    if os.path.isfile(digest_path):
+        try:
+            with open(digest_path, encoding="utf-8") as f:
+                digest = json.load(f)
+        except Exception as e:
+            errors.append(f"input_controls/release_digest.json: 解析失败 {e}")
+        else:
+            if not isinstance(digest, dict) or digest.get("schema") != 1:
+                errors.append("input_controls/release_digest.json: schema 应为 1")
+            elif not isinstance(digest.get("release"), str) or not digest.get("release"):
+                errors.append("input_controls/release_digest.json: 缺少 release")
+            elif not isinstance(digest.get("assets"), dict) or not digest.get("assets"):
+                errors.append("input_controls/release_digest.json: 缺少 assets")
+            else:
+                for name, info in digest["assets"].items():
+                    if not isinstance(info, dict):
+                        errors.append(f"input_controls/release_digest.json: {name} 不是对象")
+                        continue
+                    if not isinstance(info.get("size"), int) or info.get("size", 0) <= 0:
+                        errors.append(f"input_controls/release_digest.json: {name} 的 size 无效")
+                    sha = info.get("sha256")
+                    if not isinstance(sha, str) or not HEX64.match(sha):
+                        errors.append(f"input_controls/release_digest.json: {name} 的 sha256 格式不对")
     try:
         from check_input_controls import check_manifest
     except Exception as e:
@@ -215,6 +239,47 @@ def check_input_controls(root, errors, warnings):
     m_errors, m_warnings = check_manifest(root)
     errors.extend(m_errors)
     warnings.extend(m_warnings)
+
+
+def check_input_release_digest(root, remote_by_tag, errors):
+    """核对 input_controls/release_digest.json 与远端发布资产。"""
+    path = os.path.join(root, "input_controls", "release_digest.json")
+    if not os.path.isfile(path):
+        return
+    try:
+        with open(path, encoding="utf-8") as f:
+            digest = json.load(f)
+    except Exception:
+        return  # 离线结构校验已经报过
+    if not isinstance(digest, dict):
+        return
+    tag = digest.get("release")
+    expected = digest.get("assets")
+    if not isinstance(tag, str) or not isinstance(expected, dict):
+        return
+    rel = remote_by_tag.get(tag)
+    if rel is None:
+        errors.append(f"online: input_controls 发布摘要指向不存在的 Release {tag}")
+        return
+    actual = {a.get("name", ""): a for a in rel.get("assets", [])}
+    missing = sorted(set(expected) - set(actual))
+    extra = sorted(set(actual) - set(expected))
+    if missing:
+        errors.append(f"online: {tag} 缺少摘要记录的资产 {missing[:5]}")
+    if extra:
+        errors.append(f"online: {tag} 多出摘要未记录的资产 {extra[:5]}")
+    for name in sorted(set(expected) & set(actual)):
+        info = expected[name] if isinstance(expected[name], dict) else {}
+        asset = actual[name]
+        if info.get("size") != asset.get("size"):
+            errors.append(
+                f"online: {tag}/{name} size 不一致 "
+                f"(摘要={info.get('size')}, 远端={asset.get('size')})")
+        remote_sha = _remote_sha256(asset)
+        if not remote_sha:
+            errors.append(f"online: {tag}/{name} 远端缺少 sha256 digest")
+        elif info.get("sha256", "").lower() != remote_sha:
+            errors.append(f"online: {tag}/{name} sha256 与摘要不一致")
 
 
 def check_moonlator(root, errors):
@@ -265,10 +330,10 @@ def _remote_sha256(asset):
 def check_online(root, releases, errors, warnings):
     """拿远端 Release 快照核对本地索引，专门抓“全绿但下载 404”的悬空条目。"""
     local_dirs = set(find_release_dirs(root))
+    all_remote = {r["tag_name"]: r for r in releases if not r.get("draft")}
     remote = {
-        r["tag_name"]: r for r in releases
-        if not r.get("draft")
-        and not r["tag_name"].startswith(NON_COMPONENT_RELEASE_PREFIXES)
+        tag: r for tag, r in all_remote.items()
+        if not tag.startswith(NON_COMPONENT_RELEASE_PREFIXES)
     }
     only_remote = sorted(set(remote) - local_dirs)
     only_local = sorted(local_dirs - set(remote))
@@ -315,6 +380,8 @@ def check_online(root, releases, errors, warnings):
             if local_sha and remote_sha and local_sha != remote_sha:
                 errors.append(
                     f"online: {name}/{fname} catalog sha256 与远端 digest 不一致")
+
+    check_input_release_digest(root, all_remote, errors)
 
     moon_path = os.path.join(root, "moonlator", "contents.json")
     if os.path.isfile(moon_path):

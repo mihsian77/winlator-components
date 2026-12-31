@@ -69,5 +69,27 @@ class OnlineCheckTest(unittest.TestCase):
             self.assertTrue(any("缺少 sha256 digest" in e for e in errors))
 
 
+    def test_input_release_digest_match_and_mismatch(self):
+        sha = "a" * 64
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "input_controls"), exist_ok=True)
+            with open(os.path.join(d, "input_controls", "release_digest.json"), "w") as f:
+                json.dump({"schema": 1, "release": "input-controls-v2",
+                           "assets": {"pack.zip": {"size": 5, "sha256": sha}}}, f)
+            releases = [{"tag_name": "input-controls-v2", "assets": [
+                {"name": "pack.zip", "size": 5, "digest": "sha256:" + sha}]}]
+            errors = []
+            check_repo.check_input_release_digest(d, {"input-controls-v2": releases[0]}, errors)
+            self.assertEqual(errors, [])
+            bad = [{"tag_name": "input-controls-v2", "assets": [
+                {"name": "pack.zip", "size": 6}, {"name": "extra.zip"}]}]
+            errors = []
+            check_repo.check_input_release_digest(d, {"input-controls-v2": bad[0]}, errors)
+            text = "\n".join(errors)
+            self.assertIn("size 不一致", text)
+            self.assertIn("缺少 sha256 digest", text)
+            self.assertIn("多出摘要未记录的资产", text)
+
+
 if __name__ == "__main__":
     unittest.main()
