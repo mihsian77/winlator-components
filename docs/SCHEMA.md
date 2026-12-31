@@ -87,3 +87,6 @@
 - `manifest.json` 的 `schemaVersion` 为 2，顶层包含 `pack` / `name` / `version` / `license` / `categories` / `items`；
   每项包含 `id`、`code`、`name`、`category`、`exportFile`、`elements` 等字段。
 - 离线校验由 `tools/check_input_controls.py` 执行，并从 `tools/check_repo.py` 调用
+- `release_digest.json` 记录 input-controls-v2 发布资产的文件名、大小和 sha256；离线校验格式，
+  `check_repo.py --online` 核对远端资产集合与摘要。它只用于发现发布资产被替换或漂移，
+  不参与本地 `.icp` 文件内容校验
