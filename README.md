@@ -31,6 +31,8 @@ Pack v2.2 另发独立的 `input-controls-v2` Release（zip / manifest / index /
 - **旧版/特殊版** → 手动收录自官方 `brunodev85/winlator`、`afeimod/winlator-mod`、`Vauzi-17/710`、`ajay9634/PcEmuFiles-Hub`
 - **虚拟按键配置** → `input_controls/`，Pack v2.2 标准档（通用 / 场景 / 游戏专用），给在线导入和本地文件导入用
 
+新发布的资产名、tag、分类归属和保留数量按 `docs/RELEASING.md` 执行；历史资产保持原名。
+
 ## moonlator 内容目录
 
 `moonlator/contents.json` 给 moonlator（Bionic 线）的组件列表用，只收 DXVK / VKD3D /
