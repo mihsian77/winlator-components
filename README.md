@@ -59,6 +59,7 @@ native 包嵌了 WinRunner 的 `com.moon.win` 路径，不放进这个目录。
   加 `--online` 会拉 GitHub Release 检查悬空条目、遗漏资产和 moonlator 目录
 - `python3 sync_components.py index`：只刷新本地索引四件套，不下载也不上传资产
 - `python3 -m unittest discover -s tests`：同步脚本、目录校验与按键包回归测试
+- `python3 tools/plan_retention.py`：只读输出稳定分类的保留 / 归档建议，不删除资产
 - `python3 tools/patch_appid.py --check <file.tzst>`：检查包内是否还残留 `com.winlator`
 - `python3 tools/patch_appid.py <file.tzst>`：原地改写成 `com.moon.win` 并校验残留清零
 - 三个同步 workflow 在提交前会跑前两条；`.github/workflows/check-repo.yml` 在 push / PR / 手动触发 / 每日定时都会跑，
