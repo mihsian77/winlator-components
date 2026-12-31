@@ -26,6 +26,7 @@ TOKEN = os.environ.get("TOKEN", "")
 OUR_REPO = "mihsian77/winlator-components"
 # 每夜版只保留最近几个，避免天天堆一个新包
 NIGHTLY_KEEP = 3
+NIGHTLY_TARGETS = ("vkd3d-nightly", "d7vk-nightly", "box64-nightly")
 # WinRunner 的 applicationId 与 com.winlator 同为 12 字节，可按原位置换；WCP 解包后要连
 # ELF 解释器路径和 Vulkan ICD JSON 里的 /data/data/com.winlator 一起改掉。
 APP_ID_FROM = b"com.winlator"
@@ -217,6 +218,36 @@ def patch_app_id_tree(root):
             touched += 1
     return replaced, touched
 
+APP_DATA_FROM = "/data/data/com.winlator"
+APP_DATA_TO = "/data/data/com.moon.win"
+
+
+def _wcp_extract_filter(member, dest_path):
+    """允许指向安卓应用数据目录的绝对软链，其余仍套用 tarfile.data_filter。
+
+    WCP 里的 rootfs 软链常用绝对路径 /data/data/com.winlator/...；Python 的
+    data_filter 会一律拒绝绝对软链。这里只对应用目录前缀放行并把包名改成
+    com.moon.win，同时仍用 data_filter 校验成员路径和元数据。
+    """
+    if member.issym():
+        linkname = member.linkname
+        if linkname == APP_DATA_FROM or linkname.startswith(APP_DATA_FROM + "/"):
+            rewritten = APP_DATA_TO + linkname[len(APP_DATA_FROM):]
+        elif linkname == APP_DATA_TO or linkname.startswith(APP_DATA_TO + "/"):
+            rewritten = linkname
+        else:
+            return tarfile.data_filter(member, dest_path)
+        if ".." in rewritten.split("/") or rewritten != os.path.normpath(rewritten):
+            raise tarfile.LinkOutsideDestinationError(member, rewritten)
+        # 先用安全的相对目标让 data_filter 校验成员路径/权限，再恢复绝对软链目标。
+        checked = tarfile.data_filter(
+            member.replace(linkname="_wcp_symlink_check", deep=False), dest_path)
+        if checked is None:
+            return None
+        return checked.replace(linkname=rewritten, deep=False)
+    return tarfile.data_filter(member, dest_path)
+
+
 def _prepare_extracted_wcp(tmpdir):
     """删掉 official-line 不用的 profile.json，并把组件内嵌包名换成 WinRunner 的。"""
     profile_path = os.path.join(tmpdir, 'profile.json')
@@ -264,7 +295,7 @@ def convert_zstd_wcp_to_tzst(wcp_path, tzst_path):
             dctx = zstd.ZstdDecompressor()
             reader = dctx.stream_reader(f)
             with tarfile.open(fileobj=reader, mode='r:') as tar:
-                tar.extractall(tmpdir, filter='data')
+                tar.extractall(tmpdir, filter=_wcp_extract_filter)
         _prepare_extracted_wcp(tmpdir)
         _pack_tzst_tree(tmpdir, tzst_path)
     finally:
@@ -277,7 +308,7 @@ def convert_xz_wcp_to_tzst(wcp_path, tzst_path):
     try:
         with lzma.open(wcp_path, 'rb') as f:
             with tarfile.open(fileobj=f, mode='r:') as tar:
-                tar.extractall(tmpdir, filter='data')
+                tar.extractall(tmpdir, filter=_wcp_extract_filter)
         _prepare_extracted_wcp(tmpdir)
         _pack_tzst_tree(tmpdir, tzst_path)
     finally:
@@ -377,11 +408,7 @@ def sync_winnative():
     # dxvk-nightly（普通）和 sarek 非 arm64ec 都停更在 2026-08，分类已撤：
     # dxvk-nightly 的历史包并进了 dxvk；sarek 只剩 arm64ec 在更新，
     # 那是 FEX + Proton-arm64ec 路线用的，我们 box64 路线用不上，不再同步。
-    sync_map = {
-        "vkd3d-nightly": "vkd3d-nightly",
-        "d7vk-nightly": "d7vk-nightly",
-        "box64-nightly": "box64-nightly",
-    }
+    sync_map = {name: name for name in NIGHTLY_TARGETS}
     prefixes = sorted(sync_map, key=len, reverse=True)
 
     downloaded = 0
@@ -481,12 +508,12 @@ def canonical_own_asset(filename):
     if m:
         return "wowbox64", "wowbox64-" + m.group(1) + ".tzst"
     # 新规范：fex-<version>-<variant>[-<build>].tzst；旧顺序继续兼容读取。
-    m = re.match(r'^fex-([0-9][0-9.]*)-(arm64ec|wow64)(?:-(wl\d+))?\.tzst$', lower)
+    m = re.match(r'^fex-([0-9]+(?:\.[0-9]+)*)-(arm64ec|wow64)(?:-(wl\d+))?\.tzst$', lower)
     if m:
         version, variant, build = m.groups()
         suffix = "-" + build if build else ""
         return "fex", f"fex-{version}-{variant}{suffix}.tzst"
-    m = re.match(r'^fex-(arm64ec|wow64)-([0-9][0-9.]*)(?:-(wl\d+))?\.tzst$', lower)
+    m = re.match(r'^fex-(arm64ec|wow64)-([0-9]+(?:\.[0-9]+)*)(?:-(wl\d+))?\.tzst$', lower)
     if m:
         variant, version, build = m.groups()
         suffix = "-" + build if build else ""
@@ -607,7 +634,7 @@ def prune_nightly():
     print("=== Pruning nightly ===")
     deleted = 0
     failures = []
-    for target in ["vkd3d-nightly", "d7vk-nightly", "box64-nightly"]:
+    for target in NIGHTLY_TARGETS:
         try:
             data = api_get(f"https://api.github.com/repos/{OUR_REPO}/releases/tags/{target}")
         except Exception as e:

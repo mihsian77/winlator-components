@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """sync_components.py 关键纯逻辑回归测试，不访问网络。"""
+import contextlib
 import hashlib
 import io
 import json
+import lzma
 import os
 import shutil
 import sys
@@ -104,21 +106,38 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(c1["category"], "dxvk")
 
 
+def _fill_tar(tar, files):
+    for name, data in files.items():
+        if data is None:
+            info = tarfile.TarInfo(name)
+            info.type = tarfile.DIRTYPE
+            tar.addfile(info)
+        elif isinstance(data, tuple) and data[0] == "symlink":
+            info = tarfile.TarInfo(name)
+            info.type = tarfile.SYMTYPE
+            info.linkname = data[1]
+            tar.addfile(info)
+        else:
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+
+
 def _make_zstd_tar(files):
-    """把 {name: bytes 或 None 目录} 打成 zstd 压缩 tar，返回字节。"""
+    """把 {name: bytes / None 目录 / ("symlink", target)} 打成 zstd 压缩 tar。"""
     buf = io.BytesIO()
     cctx = zstandard.ZstdCompressor()
     with cctx.stream_writer(buf, closefd=False) as zw:
         with tarfile.open(fileobj=zw, mode="w") as tar:
-            for name, data in files.items():
-                if data is None:
-                    info = tarfile.TarInfo(name)
-                    info.type = tarfile.DIRTYPE
-                    tar.addfile(info)
-                else:
-                    info = tarfile.TarInfo(name)
-                    info.size = len(data)
-                    tar.addfile(info, io.BytesIO(data))
+            _fill_tar(tar, files)
+    return buf.getvalue()
+
+
+def _make_xz_tar(files):
+    buf = io.BytesIO()
+    with lzma.open(buf, "wb") as xz:
+        with tarfile.open(fileobj=xz, mode="w") as tar:
+            _fill_tar(tar, files)
     return buf.getvalue()
 
 
@@ -165,6 +184,51 @@ class AppIdPatchTest(unittest.TestCase):
             self.assertNotIn(b"com.winlator", data)
             self.assertNotIn("com.winlator".encode("utf-16-le"), data)
 
+    def test_convert_zstd_allows_app_data_absolute_symlink(self):
+        wcp = _make_zstd_tar({
+            "profile.json": b"{}",
+            "lib/libfoo.so": ("symlink", "/data/data/com.winlator/files/rootfs/lib/libfoo.so"),
+        })
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "x.wcp")
+            dst = os.path.join(d, "x.tzst")
+            with open(src, "wb") as f:
+                f.write(wcp)
+            sc.convert_zstd_wcp_to_tzst(src, dst)
+            with open(dst, "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as zr:
+                with tarfile.open(fileobj=zr, mode="r|") as tar:
+                    members = {m.name: m for m in tar}
+            self.assertNotIn("profile.json", members)
+            self.assertEqual(members["lib/libfoo.so"].type, tarfile.SYMTYPE)
+            self.assertEqual(members["lib/libfoo.so"].linkname,
+                             "/data/data/com.moon.win/files/rootfs/lib/libfoo.so")
+
+    def test_convert_xz_allows_app_data_absolute_symlink(self):
+        wcp = _make_xz_tar({
+            "lib/libbar.so": ("symlink", "/data/data/com.moon.win/files/rootfs/lib/libbar.so"),
+        })
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "x.wcp")
+            dst = os.path.join(d, "x.tzst")
+            with open(src, "wb") as f:
+                f.write(wcp)
+            sc.convert_xz_wcp_to_tzst(src, dst)
+            with open(dst, "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as zr:
+                with tarfile.open(fileobj=zr, mode="r|") as tar:
+                    members = {m.name: m for m in tar}
+            self.assertEqual(members["lib/libbar.so"].linkname,
+                             "/data/data/com.moon.win/files/rootfs/lib/libbar.so")
+
+    def test_convert_rejects_other_absolute_symlink(self):
+        wcp = _make_zstd_tar({"evil": ("symlink", "/etc/passwd")})
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "x.wcp")
+            dst = os.path.join(d, "x.tzst")
+            with open(src, "wb") as f:
+                f.write(wcp)
+            with self.assertRaises(tarfile.AbsoluteLinkError):
+                sc.convert_zstd_wcp_to_tzst(src, dst)
+
     def test_patch_tzst_file_reports_and_rewrites(self):
         payload = b"prefix/data/data/com.winlator/files/rootfs/lib"
         with tempfile.TemporaryDirectory() as d:
@@ -204,6 +268,8 @@ class OwnSyncTest(unittest.TestCase):
         self.assertEqual(sc.canonical_own_asset("fex-wow64-2612-wl1.tzst"),
                          ("fex", "fex-2612-wow64-wl1.tzst"))
         self.assertIsNone(sc.canonical_own_asset("dxvk-3.2.1.tzst"))
+        self.assertIsNone(sc.canonical_own_asset("fex-26..-arm64ec.tzst"))
+        self.assertIsNone(sc.canonical_own_asset("fex-arm64ec-26.1.2..-wl2.tzst"))
 
     def test_sync_own_uploads_canonical_names_and_skips_existing(self):
         digest = "sha256:" + "a" * 64
@@ -239,7 +305,10 @@ class OwnSyncTest(unittest.TestCase):
             return {"id": 1}
 
         with mock.patch.object(sc, "api_get", side_effect=fake_api_get),              mock.patch.object(sc, "get_or_create_release", side_effect=fake_release),              mock.patch.object(sc, "download_file", side_effect=fake_download),              mock.patch.object(sc, "upload_asset_curl", side_effect=fake_upload):
-            self.assertEqual(sc.sync_own(), 3)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(sc.sync_own(), 3)
+        self.assertIn("Downloaded: 3, Uploaded: 3", out.getvalue())
         names = sorted(u.split("?name=")[1] for u, _ in uploads)
         self.assertEqual(names, [
             "fex-2612-arm64ec-wl2.tzst",
@@ -267,6 +336,7 @@ class SyncWorkflowTest(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             text = f.read()
         self.assertIn("schedule:", text)
+        self.assertIn("cron: '0 6 * * *'", text)
         self.assertIn("check_repo.py --online", text)
 
 
