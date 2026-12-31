@@ -120,7 +120,17 @@ def download_file(url, dest, retries=3, expect_sha256=None):
             if TOKEN:
                 req.add_header("Authorization", f"token {TOKEN}")
             h = hashlib.sha256()
+            total = 0
             with urllib.request.urlopen(req, timeout=60) as resp:
+                expected_len = None
+                headers = getattr(resp, "headers", None)
+                if headers is not None:
+                    raw_len = headers.get("Content-Length")
+                    if raw_len is not None:
+                        try:
+                            expected_len = int(raw_len)
+                        except (TypeError, ValueError):
+                            expected_len = None
                 with open(dest, 'wb') as f:
                     while True:
                         chunk = resp.read(1 << 20)
@@ -128,6 +138,15 @@ def download_file(url, dest, retries=3, expect_sha256=None):
                             break
                         f.write(chunk)
                         h.update(chunk)
+                        total += len(chunk)
+            if expected_len is not None and total != expected_len:
+                try:
+                    os.remove(dest)
+                except OSError:
+                    pass
+                raise IOError(
+                    f"Content-Length mismatch for {os.path.basename(dest)}: "
+                    f"expected {expected_len}, got {total}")
             if expect_sha256 and h.hexdigest().lower() != expect_sha256.lower():
                 try:
                     os.remove(dest)
@@ -146,31 +165,51 @@ def download_file(url, dest, retries=3, expect_sha256=None):
                 time.sleep(5)
     raise last
 
-def upload_asset_curl(upload_url, file_path):
-    """用 curl 上传 release asset，失败必须抛错。
+def upload_asset(upload_url, file_path):
+    """用标准库流式上传 Release 资产，token 只放在请求头里，不进命令行。
 
-    之前只带了 -s（无 --fail-with-body），HTTP 4xx/5xx 时 curl 退出码仍是 0，
-    脚本照样打印 "+ 文件名" 当成功；这里改成非 0 退出或返回体没有 id 都抛错，
-    让 workflow 变红，不再静默丢包。
+    上传前确认响应状态码，响应体没有 id 视为失败并抛错，避免静默丢包。
     """
-    result = subprocess.run([
-        "curl", "-sS", "--fail-with-body", "-X", "POST",
-        "-H", f"Authorization: token {TOKEN}",
-        "-H", "Content-Type: application/octet-stream",
-        "--data-binary", f"@{file_path}",
-        upload_url
-    ], capture_output=True, text=True)
-    if result.returncode != 0:
-        raise RuntimeError(
-            f"upload failed (curl exit {result.returncode}): "
-            f"{result.stdout.strip()[:300]} {result.stderr.strip()[:200]}")
+    size = os.path.getsize(file_path)
+    headers = {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": str(size),
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if TOKEN:
+        headers["Authorization"] = f"token {TOKEN}"
     try:
-        resp = json.loads(result.stdout)
+        with open(file_path, "rb") as f:
+            req = urllib.request.Request(upload_url, data=f, method="POST", headers=headers)
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                status = getattr(resp, "status", 200)
+                raw = resp.read()
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")[:300]
+        raise RuntimeError(f"upload failed (HTTP {e.code}): {body}") from e
+    if not (200 <= status < 300):
+        raise RuntimeError(f"upload failed (HTTP {status}): {raw.decode('utf-8', 'replace')[:300]}")
+    try:
+        resp = json.loads(raw)
     except Exception:
-        raise RuntimeError(f"upload returned non-JSON: {result.stdout[:300]!r}")
+        raise RuntimeError(f"upload returned non-JSON: {raw[:300]!r}")
     if 'id' not in resp:
-        raise RuntimeError(f"upload rejected: {result.stdout[:300]}")
+        raise RuntimeError(f"upload rejected: {raw[:300]!r}")
     return resp
+
+
+def api_delete(url):
+    """用标准库 DELETE 请求删除远端资产，token 放在请求头里。"""
+    headers = {"X-GitHub-Api-Version": "2022-11-28"}
+    if TOKEN:
+        headers["Authorization"] = f"token {TOKEN}"
+    req = urllib.request.Request(url, method="DELETE", headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return getattr(resp, "status", 200)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")[:200]
+        raise RuntimeError(f"HTTP {e.code}: {body}") from e
 
 def parse_version_tuple(filename):
     """从文件名抠版本段数组，用于排序。抠不到返回 []。
@@ -464,7 +503,7 @@ def sync_winnative():
                     upload_url = (
                         f"https://uploads.github.com/repos/{OUR_REPO}/releases/"
                         f"{release_id}/assets?name={urllib.parse.quote(tzst_name)}")
-                    upload_asset_curl(upload_url, tzst_path)
+                    upload_asset(upload_url, tzst_path)
             except Exception as e:
                 print(f"    Error: {wcp_name}: {e}")
                 failures.append(f"{tag}/{wcp_name}: {e}")
@@ -590,7 +629,7 @@ def sync_own():
                         upload_url = (
                             f"https://uploads.github.com/repos/{OUR_REPO}/releases/"
                             f"{release_id}/assets?name={urllib.parse.quote(canonical)}")
-                        upload_asset_curl(upload_url, tmp_path)
+                        upload_asset(upload_url, tmp_path)
                     existing.add(canonical)
                     downloaded += 1
                     uploaded += 1
@@ -636,18 +675,14 @@ def prune_nightly():
         keep, remove = select_nightly_assets(data.get('assets', []))
         print(f"  {target}: keep={[a['name'] for a in keep]}")
         for asset in remove:
-            code = subprocess.run([
-                "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
-                "-X", "DELETE",
-                "-H", f"Authorization: token {TOKEN}",
-                f"https://api.github.com/repos/{OUR_REPO}/releases/assets/{asset['id']}"
-            ], capture_output=True, text=True).stdout
-            if code.startswith("2"):
+            try:
+                api_delete(f"https://api.github.com/repos/{OUR_REPO}/releases/assets/{asset['id']}")
+            except Exception as e:
+                print(f"  ! {asset['name']} delete failed: {e}")
+                failures.append(f"{target}/{asset['name']}: {e}")
+            else:
                 print(f"  - {asset['name']}")
                 deleted += 1
-            else:
-                print(f"  ! {asset['name']} delete failed: HTTP {code}")
-                failures.append(f"{target}/{asset['name']}: HTTP {code}")
 
     print(f"  Deleted: {deleted}")
     if failures:
@@ -759,7 +794,12 @@ def update_index():
             # 原来会把该分类的 index/sha256/meta 全写成空并提交，一次运行清空整个分类。
             # 这里直接跳过，保留上次的文件不动；真要清空分类请手动操作。
             if not assets:
-                print(f"  ! {release}: 资产列表为空，跳过本分类（保留现有清单）")
+                local_index = os.path.join(release, "index.txt")
+                if os.path.isfile(local_index):
+                    raise RuntimeError(
+                        f"{release}: 远端资产列表为空但本地已有索引，拒绝覆盖；"
+                        "如确认清空分类请手动处理")
+                print(f"  ! {release}: 资产列表为空且本地暂无索引，跳过本分类")
                 continue
             bad_names = [a.get('name', '') for a in assets
                          if not safe_asset_name(a.get('name', ''))]
@@ -781,7 +821,15 @@ def update_index():
             # build.yml 那边也会过滤一次，但每次每夜同步重写 index 会把它覆盖回来。
             files = [f for f in files if not is_dev_asset(f)]
 
-            # 条目骤降只告警不阻断：上游偶尔批量下架旧版是合法的，拦下来反而误事。
+            if not files:
+                local_index = os.path.join(release, "index.txt")
+                if os.path.isfile(local_index) and os.path.getsize(local_index) > 0:
+                    raise RuntimeError(
+                        f"{release}: 过滤后资产列表为空但本地已有索引，拒绝覆盖；"
+                        "如确认清空分类请手动处理")
+                print(f"  ! {release}: 过滤后无可用资产，跳过本分类")
+                continue
+
             old_count = 0
             try:
                 with open(f"{release}/index.txt", encoding="utf-8") as f:
@@ -789,63 +837,64 @@ def update_index():
             except Exception:
                 pass
             if old_count >= 4 and len(files) * 2 < old_count:
-                print(f"  ! {release}: 条目从 {old_count} 骤降到 {len(files)}，请人工确认是否符合预期")
+                raise RuntimeError(
+                    f"{release}: 条目从 {old_count} 骤降到 {len(files)}，疑似异常，"
+                    "拒绝提交；如确认是批量清理请手动更新索引")
 
-            # 写入 index.txt
-            index_path = f"/tmp/{release}_index.txt"
-            with open(index_path, 'w') as f:
-                f.write('\n'.join(files) + '\n')
+            # 写入临时目录后再落盘，避免固定 /tmp 文件名在并发或失败时互相覆盖。
+            with tempfile.TemporaryDirectory(prefix=f"index-{release}-") as tmpdir:
+                index_path = os.path.join(tmpdir, "index.txt")
+                with open(index_path, 'w') as f:
+                    f.write('\n'.join(files) + '\n')
 
-            # 校验清单：<sha256>  <文件名>。安装器下载完据此比对，避免半截包被当成完整包。
-            # 缺 digest 的资产原来被静默跳过，结果 sha256.txt 条目比 index.txt 少也没人知道。
-            # 现在显式告警；加 --rehash-missing 时下载整包补算（默认关闭，不拖慢日常同步）。
-            sha_path = f"/tmp/{release}_sha256.txt"
-            missing = [n for n in files if n not in digest_of]
-            if missing:
-                head = ", ".join(missing[:5]) + (" …" if len(missing) > 5 else "")
-                print(f"  ! {release}: {len(missing)} 个资产缺 digest: {head}")
-                if REHASH_MISSING:
-                    info = {a['name']: a for a in assets}
-                    for n in missing:
-                        print(f"    rehash {n} …", flush=True)
-                        digest_of[n] = sha256_of_asset(info[n])
-                    print(f"  {release}: 已下载重算 {len(missing)} 个")
-                else:
-                    print(f"  {release}: sha256.txt 将比 index.txt 少 {len(missing)} 条（加 --rehash-missing 可补算）")
-            with open(sha_path, 'w') as f:
-                for n in files:
-                    if n in digest_of:
-                        f.write(f"{digest_of[n]}  {n}\n")
+                # 校验清单：<sha256>  <文件名>。安装器下载完据此比对，避免半截包被当成完整包。
+                sha_path = os.path.join(tmpdir, "sha256.txt")
+                missing = [n for n in files if n not in digest_of]
+                if missing:
+                    head = ", ".join(missing[:5]) + (" …" if len(missing) > 5 else "")
+                    print(f"  ! {release}: {len(missing)} 个资产缺 digest: {head}")
+                    if REHASH_MISSING:
+                        info = {a['name']: a for a in assets}
+                        for n in missing:
+                            print(f"    rehash {n} …", flush=True)
+                            digest_of[n] = sha256_of_asset(info[n])
+                        print(f"  {release}: 已下载重算 {len(missing)} 个")
+                    else:
+                        print(f"  {release}: sha256.txt 将比 index.txt 少 {len(missing)} 条（加 --rehash-missing 可补算）")
+                with open(sha_path, 'w') as f:
+                    for n in files:
+                        if n in digest_of:
+                            f.write(f"{digest_of[n]}  {n}\n")
 
-            # 元数据：安装器用它显示"什么时候出的、多大"，不用为了这两个数去下载整包
-            meta = {}
-            for a in assets:
-                if a['name'] not in files:
-                    continue
-                meta[a['name']] = {
-                    "size": a.get('size', 0),
-                    "created": a.get('created_at', ''),
-                    "sha256": digest_of.get(a['name'], ''),
-                }
-            meta_path = f"/tmp/{release}_meta.json"
-            with open(meta_path, 'w') as f:
-                json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
+                # 元数据：安装器用它显示"什么时候出的、多大"，不用为了这两个数去下载整包
+                meta = {}
+                for a in assets:
+                    if a['name'] not in files:
+                        continue
+                    meta[a['name']] = {
+                        "size": a.get('size', 0),
+                        "created": a.get('created_at', ''),
+                        "sha256": digest_of.get(a['name'], ''),
+                    }
+                meta_path = os.path.join(tmpdir, "meta.json")
+                with open(meta_path, 'w') as f:
+                    json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
 
-            # catalog.json：新格式清单（稳定 id + 版本段 + 校验 + gpuTargets）。
-            # 旧安装器只读 index/sha256/meta 三件套，不认这个文件，所以是纯新增，
-            # 删了它也只影响新格式消费方。字段说明见 docs/SCHEMA.md。
-            catalog = build_catalog(release, files, digest_of, assets)
-            catalog_path = f"/tmp/{release}_catalog.json"
-            with open(catalog_path, 'w') as f:
-                json.dump(catalog, f, ensure_ascii=False, separators=(',', ':'))
+                # catalog.json：新格式清单（稳定 id + 版本段 + 校验 + gpuTargets）。
+                # 旧安装器只读 index/sha256/meta 三件套，不认这个文件，所以是纯新增，
+                # 删了它也只影响新格式消费方。字段说明见 docs/SCHEMA.md。
+                catalog = build_catalog(release, files, digest_of, assets)
+                catalog_path = os.path.join(tmpdir, "catalog.json")
+                with open(catalog_path, 'w') as f:
+                    json.dump(catalog, f, ensure_ascii=False, separators=(',', ':'))
 
-            # 先落盘再 add，否则 add 进去的还是上一版内容
-            os.makedirs(release, exist_ok=True)
-            for src, dst_name in [
-                (index_path, "index.txt"), (sha_path, "sha256.txt"),
-                (meta_path, "meta.json"), (catalog_path, "catalog.json"),
-            ]:
-                shutil.copyfile(src, os.path.join(release, dst_name))
+                # 先落盘再 add，否则 add 进去的还是上一版内容
+                os.makedirs(release, exist_ok=True)
+                for src, dst_name in [
+                    (index_path, "index.txt"), (sha_path, "sha256.txt"),
+                    (meta_path, "meta.json"), (catalog_path, "catalog.json"),
+                ]:
+                    shutil.copyfile(src, os.path.join(release, dst_name))
             subprocess.run([
                 "git", "add", f"{release}/index.txt", f"{release}/sha256.txt",
                 f"{release}/meta.json", f"{release}/catalog.json"

@@ -43,36 +43,106 @@ class VersionTest(unittest.TestCase):
 
 
 class UploadTest(unittest.TestCase):
-    def _run(self, returncode, stdout, stderr=""):
-        res = types.SimpleNamespace(returncode=returncode, stdout=stdout, stderr=stderr)
-        with mock.patch.object(sc.subprocess, "run", return_value=res) as m:
-            try:
-                r = sc.upload_asset_curl("https://uploads.example/x", "/tmp/a.tzst")
-                return ("ok", r, m.call_args[0][0])
-            except Exception as e:
-                return ("raise", str(e), m.call_args[0][0])
+    class FakeResp:
+        def __init__(self, status, body):
+            self.status = status
+            self._body = body
 
-    def test_success(self):
-        st, r, cmd = self._run(0, '{"id": 123}')
+        def read(self):
+            return self._body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def _run(self, status, stdout, with_token=False):
+        seen = {}
+        def fake_urlopen(req, timeout=0):
+            seen["req"] = req
+            return self.FakeResp(status, stdout)
+        with tempfile.NamedTemporaryFile(delete=False) as f:
+            f.write(b"hello")
+            path = f.name
+        try:
+            with mock.patch.object(sc, "TOKEN", "secret" if with_token else ""), \
+                 mock.patch.object(sc.urllib.request, "urlopen", side_effect=fake_urlopen):
+                try:
+                    r = sc.upload_asset("https://uploads.example/x", path)
+                    return ("ok", r, seen.get("req"), os.path.getsize(path))
+                except Exception as e:
+                    return ("raise", str(e), seen.get("req"), os.path.getsize(path))
+        finally:
+            os.remove(path)
+
+    def test_success_uses_header_not_command_line(self):
+        st, r, req, size = self._run(201, '{"id": 123}', with_token=True)
         self.assertEqual(st, "ok")
         self.assertEqual(r["id"], 123)
-        self.assertIn("--fail-with-body", cmd)
-        self.assertIn("-sS", cmd)
+        self.assertEqual(req.get_header("Authorization"), "token secret")
+        self.assertEqual(req.get_header("Content-length"), "5")
 
     def test_http_error(self):
-        st, msg, _ = self._run(22, '{"message":"Validation Failed"}')
-        self.assertEqual(st, "raise")
-        self.assertIn("curl exit 22", msg)
+        err = sc.urllib.error.HTTPError(
+            "https://uploads.example/x", 422, "Unprocessable", {}, io.BytesIO(b'{"message":"Validation Failed"}'))
+        with tempfile.NamedTemporaryFile(delete=False) as f:
+            f.write(b"hello")
+            path = f.name
+        try:
+            with mock.patch.object(sc.urllib.request, "urlopen", side_effect=err):
+                with self.assertRaises(RuntimeError) as ctx:
+                    sc.upload_asset("https://uploads.example/x", path)
+            self.assertIn("HTTP 422", str(ctx.exception))
+        finally:
+            os.remove(path)
 
     def test_non_json(self):
-        st, msg, _ = self._run(0, "<html>oops</html>")
+        st, msg, _, _ = self._run(201, b"<html>oops</html>")
         self.assertEqual(st, "raise")
         self.assertIn("non-JSON", msg)
 
     def test_missing_id(self):
-        st, msg, _ = self._run(0, '{"message":"Not Found"}')
+        st, msg, _, _ = self._run(201, b'{"message":"Not Found"}')
         self.assertEqual(st, "raise")
         self.assertIn("rejected", msg)
+
+
+class UpdateIndexGuardTest(unittest.TestCase):
+    def _run(self, assets, existing_lines):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "dxvk"))
+            if existing_lines is not None:
+                with open(os.path.join(d, "dxvk", "index.txt"), "w") as f:
+                    f.write("\n".join(existing_lines) + "\n")
+            old = os.getcwd()
+            os.chdir(d)
+            try:
+                with mock.patch.object(sc, "list_component_releases", return_value=["dxvk"]), \
+                     mock.patch.object(sc, "api_get", return_value={"assets": assets}):
+                    sc.update_index()
+            finally:
+                os.chdir(old)
+
+    def test_empty_remote_assets_refuses_to_overwrite(self):
+        with self.assertRaises(RuntimeError) as ctx:
+            self._run([], ["dxvk-3.2.1.tzst"])
+        self.assertIn("资产列表为空但本地已有索引", str(ctx.exception))
+
+    def test_all_dev_assets_refuses_to_overwrite(self):
+        assets = [{"name": "dxvk-3.2.1-dev.tzst", "size": 1,
+                   "created_at": "2026-12-20T00:00:00Z", "digest": "sha256:" + "a" * 64}]
+        with self.assertRaises(RuntimeError) as ctx:
+            self._run(assets, ["dxvk-3.2.1.tzst"])
+        self.assertIn("过滤后资产列表为空", str(ctx.exception))
+
+    def test_sudden_drop_refuses_to_commit(self):
+        assets = [{"name": f"dxvk-1.0.{i}.tzst", "size": 1,
+                   "created_at": "2026-12-20T00:00:00Z", "digest": "sha256:" + "a" * 64}
+                  for i in range(6)]
+        with self.assertRaises(RuntimeError) as ctx:
+            self._run(assets, [f"old-{i}.tzst" for i in range(20)])
+        self.assertIn("骤降", str(ctx.exception))
 
 
 class CatalogTest(unittest.TestCase):
@@ -304,7 +374,7 @@ class OwnSyncTest(unittest.TestCase):
                 uploads.append((upload_url.split("/releases/")[1], f.read()))
             return {"id": 1}
 
-        with mock.patch.object(sc, "api_get", side_effect=fake_api_get),              mock.patch.object(sc, "get_or_create_release", side_effect=fake_release),              mock.patch.object(sc, "download_file", side_effect=fake_download),              mock.patch.object(sc, "upload_asset_curl", side_effect=fake_upload):
+        with mock.patch.object(sc, "api_get", side_effect=fake_api_get),              mock.patch.object(sc, "get_or_create_release", side_effect=fake_release),              mock.patch.object(sc, "download_file", side_effect=fake_download),              mock.patch.object(sc, "upload_asset", side_effect=fake_upload):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(sc.sync_own(), 3)
@@ -412,8 +482,9 @@ class HardeningTest(unittest.TestCase):
 
     def test_download_file_verifies_digest(self):
         class FakeResp:
-            def __init__(self, data):
+            def __init__(self, data, length=None):
                 self.data = data
+                self.headers = {} if length is None else {"Content-Length": str(length)}
             def read(self, n=-1):
                 chunk, self.data = self.data[:n], self.data[n:]
                 return chunk
@@ -432,6 +503,26 @@ class HardeningTest(unittest.TestCase):
             with mock.patch.object(sc.urllib.request, "urlopen", return_value=FakeResp(data)):
                 with self.assertRaises(sc.AssetDigestError):
                     sc.download_file("https://example.test/x", dest, expect_sha256="0" * 64)
+            self.assertFalse(os.path.exists(dest))
+
+
+    def test_download_file_rejects_content_length_mismatch(self):
+        class FakeResp:
+            headers = {"Content-Length": "10"}
+            def __init__(self):
+                self.data = b"hello"
+            def read(self, n=-1):
+                chunk, self.data = self.data[:n], self.data[n:]
+                return chunk
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+        with tempfile.TemporaryDirectory() as d:
+            dest = os.path.join(d, "x.bin")
+            with mock.patch.object(sc.urllib.request, "urlopen", return_value=FakeResp()):
+                with self.assertRaises(IOError):
+                    sc.download_file("https://example.test/x", dest)
             self.assertFalse(os.path.exists(dest))
 
     def test_pack_tzst_preserves_symlink_and_empty_dir(self):
