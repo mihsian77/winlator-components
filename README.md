@@ -50,12 +50,16 @@ native 包嵌了 WinRunner 的 `com.moon.win` 路径，不放进这个目录。
 - `.github/workflows/sync-winnative.yml`：每天同步 WinNative nightly，跑 `python3 sync_components.py winnative`
 - `.github/workflows/sync-own.yml`：每天同步自有 box64 / FEX Release，跑 `python3 sync_components.py own`
 
-两个 workflow 跑完都会执行 `update_index()`，分类清单从本仓 releases API 自动发现。
+三个同步 workflow 跑完都会执行 `update_index()`，分类清单从本仓 releases API 自动发现；
+`input-controls-*` 的独立发布不算组件分类。
 
 ## 校验
 
-- `python3 tools/check_repo.py`：离线核对各分类四件套一致性、input_controls 索引与 Pack v2 manifest
+- `python3 tools/check_repo.py`：离线核对各分类四件套一致性、input_controls 索引与 Pack v2 manifest；
+  加 `--online` 会拉 GitHub Release 检查悬空条目、遗漏资产和 moonlator 目录
+- `python3 sync_components.py index`：只刷新本地索引四件套，不下载也不上传资产
 - `python3 -m unittest discover -s tests`：同步脚本、目录校验与按键包回归测试
 - `python3 tools/patch_appid.py --check <file.tzst>`：检查包内是否还残留 `com.winlator`
 - `python3 tools/patch_appid.py <file.tzst>`：原地改写成 `com.moon.win` 并校验残留清零
-- 两个同步 workflow 在提交前会跑前两条；`.github/workflows/check-repo.yml` 在 push / PR / 手动触发时也会跑
+- 三个同步 workflow 在提交前会跑前两条；`.github/workflows/check-repo.yml` 在 push / PR / 手动触发 / 每日定时都会跑，
+  定时任务会用 `--online` 核对远端 Release 与本地索引是否一致
