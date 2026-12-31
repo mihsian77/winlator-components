@@ -145,6 +145,38 @@ class UpdateIndexGuardTest(unittest.TestCase):
         self.assertIn("骤降", str(ctx.exception))
 
 
+class PruneNightlyTest(unittest.TestCase):
+    ASSETS = [
+        {"name": "box64-0.4.4-a.tzst", "id": 1,
+         "created_at": "2026-12-29T00:00:00Z"},
+        {"name": "box64-0.4.5-a.tzst", "id": 2,
+         "created_at": "2026-12-30T00:00:00Z"},
+        {"name": "box64-0.4.5-b.tzst", "id": 3,
+         "created_at": "2026-12-30T00:00:00Z"},
+        {"name": "box64-0.4.5-c.tzst", "id": 4,
+         "created_at": "2026-12-31T00:00:00Z"},
+    ]
+
+    def test_prune_deletes_only_oldest(self):
+        calls = []
+        with mock.patch.object(sc, "nightly_targets", return_value=["box64-nightly"]), \
+             mock.patch.object(sc, "load_config", return_value={}), \
+             mock.patch.object(sc, "api_get", return_value={"assets": list(self.ASSETS)}), \
+             mock.patch.object(sc, "api_delete", side_effect=lambda u: calls.append(u)):
+            deleted = sc.prune_nightly()
+        self.assertEqual(deleted, 1)
+        self.assertEqual(calls, [f"https://api.github.com/repos/{sc.OUR_REPO}/releases/assets/1"])
+
+    def test_prune_raises_after_delete_failure(self):
+        with mock.patch.object(sc, "nightly_targets", return_value=["box64-nightly"]), \
+             mock.patch.object(sc, "load_config", return_value={}), \
+             mock.patch.object(sc, "api_get", return_value={"assets": list(self.ASSETS)}), \
+             mock.patch.object(sc, "api_delete", side_effect=RuntimeError("HTTP 500")):
+            with self.assertRaises(RuntimeError) as ctx:
+                sc.prune_nightly()
+        self.assertIn("nightly 清理失败", str(ctx.exception))
+
+
 class CatalogTest(unittest.TestCase):
     def test_order_matches_index_contract(self):
         assets = [
