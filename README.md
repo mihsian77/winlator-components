@@ -25,7 +25,7 @@ Pack v2.2 另发独立的 `input-controls-v2` Release（zip / manifest / index /
 
 ## 来源
 
-- **Box64 / WOWBox64 / FEX** → 自动同步自有的 `mihsian77/box64`、`mihsian77/FEX` Release（每周，规范命名后进组件仓）
+- **Box64 / WOWBox64 / FEX** → 自动同步自有的 `mihsian77/box64`、`mihsian77/FEX` Release（每天，规范命名后进组件仓）
 - **Turnip** → `mihsian77/winlator-driver-builder` 自动编译
 - **DXVK/VKD3D 稳定版** → 自动同步 `Arihany/WinlatorWCPHub`（每周）
 - **VKD3D / D7VK / Box64 每夜版** → 自动同步 `nicholasx417/WinNative-Components`（每天；Box64 每夜版保留作对照）
@@ -48,7 +48,7 @@ native 包嵌了 WinRunner 的 `com.moon.win` 路径，不放进这个目录。
 
 - `.github/workflows/sync-wcphub.yml`：每周同步 WCPHub，跑 `python3 sync_components.py wcphub`
 - `.github/workflows/sync-winnative.yml`：每天同步 WinNative nightly，跑 `python3 sync_components.py winnative`
-- `.github/workflows/sync-own.yml`：每周同步自有 box64 / FEX Release，跑 `python3 sync_components.py own`
+- `.github/workflows/sync-own.yml`：每天同步自有 box64 / FEX Release，跑 `python3 sync_components.py own`
 
 两个 workflow 跑完都会执行 `update_index()`，分类清单从本仓 releases API 自动发现。
 

@@ -2,7 +2,7 @@ name: 同步自有 Box64 / FEX
 
 on:
   schedule:
-    - cron: '0 4 * * 1'  # 每周一凌晨 4 点
+    - cron: '0 4 * * *'  # 每天凌晨 4 点（UTC），自动接住自有仓新 Release
   workflow_dispatch:
 
 permissions:
