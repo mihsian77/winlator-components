@@ -186,6 +186,16 @@ class AppIdPatchTest(unittest.TestCase):
             self.assertIn(b"com.moon.win", data)
 
 
+class SyncWorkflowTest(unittest.TestCase):
+    def test_sync_workflows_refresh_moonlator_catalog(self):
+        root = os.path.join(os.path.dirname(__file__), "..", ".github", "workflows")
+        for name in ("sync-wcphub.yml", "sync-winnative.yml"):
+            with open(os.path.join(root, name), encoding="utf-8") as f:
+                text = f.read()
+            self.assertIn("tools/gen_moonlator_catalog.py", text, name)
+            self.assertIn("moonlator/contents.json", text, name)
+
+
 class MoonlatorCatalogTest(unittest.TestCase):
     def test_entries_cover_only_windows_side_components(self):
         root = os.path.join(os.path.dirname(__file__), "..")
