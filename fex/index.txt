@@ -1,0 +1,4 @@
+fex-2612-arm64ec-wl1.tzst
+fex-2612-wow64-wl1.tzst
+fex-2612-arm64ec-wl2.tzst
+fex-2612-wow64-wl2.tzst
