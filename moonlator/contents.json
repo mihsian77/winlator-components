@@ -23,36 +23,36 @@
   },
   {
     "type": "D7VK",
-    "verName": "D7vk-3.2.1-66c9ab193",
+    "verName": "D7vk-3.2.1-601f814d1",
     "verCode": 0,
-    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/d7vk-nightly/D7vk-3.2.1-66c9ab193.tzst",
-    "id": "d7vk-3.2.1-66c9ab193",
-    "name": "D7vk-3.2.1-66c9ab193",
+    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/d7vk-nightly/D7vk-3.2.1-601f814d1.tzst",
+    "id": "d7vk-3.2.1-601f814d1",
+    "name": "D7vk-3.2.1-601f814d1",
     "channel": "prerelease",
     "note": "winlator-components",
-    "sha256": "9092dd857700abfb95fdaab8b93bad949e3fc638705e1821d0fbf2efbfa0384e"
+    "sha256": "b1006f93f859a5e7df65d151c8af23025aa7c7ac906c484c6f7b11e4694783f0"
   },
   {
     "type": "D7VK",
-    "verName": "D7vk-3.2.1-73b8daf0a",
+    "verName": "D7vk-3.2.1-74eb356e1",
     "verCode": 0,
-    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/d7vk-nightly/D7vk-3.2.1-73b8daf0a.tzst",
-    "id": "d7vk-3.2.1-73b8daf0a",
-    "name": "D7vk-3.2.1-73b8daf0a",
+    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/d7vk-nightly/D7vk-3.2.1-74eb356e1.tzst",
+    "id": "d7vk-3.2.1-74eb356e1",
+    "name": "D7vk-3.2.1-74eb356e1",
     "channel": "prerelease",
     "note": "winlator-components",
-    "sha256": "407d4c389feffefa18e77211d84268c09b45a65bde251f831bfe0962f53007f5"
+    "sha256": "2470d05bfa908632c9b881f32f5b44e8ce31ca42495940257e0f901f00b61d7e"
   },
   {
     "type": "D7VK",
-    "verName": "D7vk-3.2.1-fadd133ae",
+    "verName": "D7vk-3.2.1-ee4fc6bda",
     "verCode": 0,
-    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/d7vk-nightly/D7vk-3.2.1-fadd133ae.tzst",
-    "id": "d7vk-3.2.1-fadd133ae",
-    "name": "D7vk-3.2.1-fadd133ae",
+    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/d7vk-nightly/D7vk-3.2.1-ee4fc6bda.tzst",
+    "id": "d7vk-3.2.1-ee4fc6bda",
+    "name": "D7vk-3.2.1-ee4fc6bda",
     "channel": "prerelease",
     "note": "winlator-components",
-    "sha256": "1dfa9db010936cea4daf55dbacc1b411b9d81c127a27451243fbf00d52d066b9"
+    "sha256": "c22187e4d5d3b18e261761cfbcb4eba215f5f2c05146208c2aaa812d4ea3fc50"
   },
   {
     "type": "DXVK",
@@ -859,36 +859,36 @@
   },
   {
     "type": "VKD3D",
-    "verName": "Vkd3d-3.1-0959f0e4",
+    "verName": "Vkd3d-3.2-16ff748b",
     "verCode": 0,
-    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/vkd3d-nightly/Vkd3d-3.1-0959f0e4.tzst",
-    "id": "vkd3d-3.1-0959f0e4",
-    "name": "Vkd3d-3.1-0959f0e4",
+    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/vkd3d-nightly/Vkd3d-3.2-16ff748b.tzst",
+    "id": "vkd3d-3.2-16ff748b",
+    "name": "Vkd3d-3.2-16ff748b",
     "channel": "prerelease",
     "note": "winlator-components",
-    "sha256": "1b9c5dd77ad67d71c96acfbccdd0230c963c9264aa751cad2afe200a0bb80035"
+    "sha256": "495501ea723b2fdeb9f6e2cecbdbb4e39d64ffe1312cb6d7b0b7ac5716e0196a"
   },
   {
     "type": "VKD3D",
-    "verName": "Vkd3d-3.1-55a2e43b",
+    "verName": "Vkd3d-3.2-91320c71",
     "verCode": 0,
-    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/vkd3d-nightly/Vkd3d-3.1-55a2e43b.tzst",
-    "id": "vkd3d-3.1-55a2e43b",
-    "name": "Vkd3d-3.1-55a2e43b",
+    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/vkd3d-nightly/Vkd3d-3.2-91320c71.tzst",
+    "id": "vkd3d-3.2-91320c71",
+    "name": "Vkd3d-3.2-91320c71",
     "channel": "prerelease",
     "note": "winlator-components",
-    "sha256": "0d87e60028c7d91bb5070ef8b87630b209b51ab74957dac1765a442e8a42e801"
+    "sha256": "3b9e7eb566984b04bf4c28aed5dbf251f7ed1667a016d785a3cff7077269eab5"
   },
   {
     "type": "VKD3D",
-    "verName": "Vkd3d-3.1-55efc532",
+    "verName": "Vkd3d-3.2-f5210c14",
     "verCode": 0,
-    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/vkd3d-nightly/Vkd3d-3.1-55efc532.tzst",
-    "id": "vkd3d-3.1-55efc532",
-    "name": "Vkd3d-3.1-55efc532",
+    "remoteUrl": "https://github.com/mihsian77/winlator-components/releases/download/vkd3d-nightly/Vkd3d-3.2-f5210c14.tzst",
+    "id": "vkd3d-3.2-f5210c14",
+    "name": "Vkd3d-3.2-f5210c14",
     "channel": "prerelease",
     "note": "winlator-components",
-    "sha256": "5bd9df89d5045ac83b305c846586133d5e0ed366cd4722908245bcf4804debd4"
+    "sha256": "09b051164ffe80c8e33b2f3d7637ecdeac5037cdead62da4aea5cbee1823430e"
   },
   {
     "type": "VKD3D",
